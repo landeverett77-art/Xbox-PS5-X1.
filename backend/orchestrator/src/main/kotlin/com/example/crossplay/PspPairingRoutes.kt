@@ -1,5 +1,6 @@
 package com.example.crossplay
 
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.response.respond
@@ -59,7 +60,7 @@ class PspPairingRoutes(
                     return@post
                 }
 
-                call.response.header("Cache-Control", "no-store")
+                call.response.headers.append(HttpHeaders.CacheControl, "no-store")
                 val created = createPairing()
                 if (created == null) {
                     call.respond(HttpStatusCode.ServiceUnavailable, mapOf("error" to "pairing_temporarily_unavailable"))
