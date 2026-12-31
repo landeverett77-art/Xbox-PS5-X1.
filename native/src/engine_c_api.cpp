@@ -12,6 +12,8 @@
 #include <string>
 
 struct EngineHandle {
+  EngineHandle() : scheduler(0) {}
+
   xbox_core::JobScheduler scheduler;
   std::atomic<double> elapsed_seconds{0.0};
   std::mutex callback_mutex;
