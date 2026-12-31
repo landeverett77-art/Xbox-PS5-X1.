@@ -44,10 +44,11 @@ a hard-coded requirement in this app.
 5. **Media and firmware storage** — retain user-selected document URIs and
    copy/import only into app-private storage after validating file type and
    user consent. Never bundle copyrighted BIOS, firmware, or game images.
-6. **Session ownership** — emulator input must participate in the existing
-   controller handoff policy so emulator and platform input cannot both own
-   controller focus. Stopping a game must release emulator input before
-   restoring the prior controller route.
+6. **Session ownership** — add an explicit local-emulator owner to the
+   controller ownership policy before enabling game input. The current
+   authenticated platform handoff covers PlayStation and Xbox sessions only;
+   it does not yet register an Original Xbox emulator owner. Stopping a game
+   must release emulator input before restoring the prior controller route.
 
 ## Device and content requirements
 
