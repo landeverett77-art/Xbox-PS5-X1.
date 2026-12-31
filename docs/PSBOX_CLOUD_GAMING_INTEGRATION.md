@@ -16,9 +16,9 @@ The v2.0.2 release notes state that Android source updates are included, but
 the attached signed Android APK is still v2.0.1 while the maintainer prepares
 the v2.0.2 signing keystore. Do not label the attached APK as v2.0.2.
 
-The release highlights include Best (Auto) resolution by default, live
-resolution switching, a 1–75 Mbps bitrate slider plus Auto, improved stream
-recovery, and Xbox Cloud Gaming free-to-play claiming. These are upstream
+The release highlights include optional GeForce NOW support, Best (Auto)
+resolution by default, live resolution switching, a 1–75 Mbps bitrate slider
+plus Auto, improved stream recovery, and Xbox Cloud Gaming free-to-play claiming. These are upstream
 features and are not implemented by this Flutter application itself.
 
 ## Integration decision
@@ -28,7 +28,7 @@ into the Flutter process. The dashboard can:
 
 - launch the installed PSBox app using its explicit Android launcher activity;
 - open the official latest-release page if the companion app is not installed;
-- explain that Xbox Cloud Gaming and Xbox Remote Play sessions run inside PSBox.
+- explain that Xbox Cloud Gaming, Xbox Remote Play, and optional GeForce NOW sessions run inside PSBox.
 
 The new Flutter entry point is
 `lib/dashboard/cloud_gaming_screen.dart`. The dashboard route is in
