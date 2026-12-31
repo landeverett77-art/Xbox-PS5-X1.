@@ -139,7 +139,7 @@ class _CloudGamingScreenState extends State<CloudGamingScreen> {
             title: 'Streaming controls',
             detail:
                 'Best (Auto) resolution, live resolution switching, and '
-                '1–75 Mbps bitrate control are documented upstream.',
+                '1–75 Mbps bitrate control and optional GeForce NOW support are documented upstream.',
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
