@@ -1,5 +1,7 @@
 package com.example.app
 
+import android.content.Intent
+import android.net.Uri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,6 +26,18 @@ class MainActivity : FlutterActivity() {
                     "destroyEngine" -> {
                         engineBridge.destroy()
                         result.success(null)
+                    }
+                    "openPlayStationSignIn" -> {
+                        try {
+                            val signInIntent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://www.playstation.com/en-ca/")
+                            )
+                            startActivity(signInIntent)
+                            result.success(null)
+                        } catch (error: Exception) {
+                            result.error("PLAYSTATION_SIGN_IN_UNAVAILABLE", error.message, null)
+                        }
                     }
                     else -> result.notImplemented()
                 }
