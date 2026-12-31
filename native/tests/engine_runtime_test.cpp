@@ -4,8 +4,32 @@
 
 #include <atomic>
 #include <cassert>
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
-#include <vector>
+#include <mutex>
+#include <string>
+
+struct CallbackState {
+  EngineHandle* handle{nullptr};
+  std::mutex mutex;
+  std::condition_variable ready;
+  bool received{false};
+  int32_t code{0};
+  std::string payload;
+};
+
+static void on_engine_event(int32_t code, const char* payload, void* user_data) {
+  auto* state = static_cast<CallbackState*>(user_data);
+  {
+    std::lock_guard<std::mutex> lock(state->mutex);
+    state->code = code;
+    state->payload = payload == nullptr ? "" : payload;
+    state->received = true;
+  }
+  engine_free_string(state->handle, payload);
+  state->ready.notify_one();
+}
 
 int main() {
   xbox_core::JobScheduler scheduler(2);
@@ -30,6 +54,23 @@ int main() {
   assert(engine != nullptr);
   assert(engine_api_version() == 1U);
   engine_tick(engine, 1.0 / 60.0);
+  engine_tick(engine, -1.0);
+  assert(engine_elapsed_seconds(engine) > 0.016 && engine_elapsed_seconds(engine) < 0.017);
+
+  CallbackState state;
+  state.handle = engine;
+  engine_set_event_callback(engine, on_engine_event, &state);
+  assert(engine_post_event(engine, 42, "{\\"status\\":\\"ready\\"}") == 1);
+  {
+    std::unique_lock<std::mutex> lock(state.mutex);
+    const bool delivered = state.ready.wait_for(
+        lock, std::chrono::seconds(2), [&state] { return state.received; });
+    assert(delivered);
+    assert(state.code == 42);
+    assert(state.payload == "{\\"status\\":\\"ready\\"}");
+  }
+  engine_set_event_callback(engine, nullptr, nullptr);
+  assert(engine_post_event(engine, 43, "detached") == 1);
   engine_destroy(engine);
   engine_destroy(nullptr);
   return 0;
