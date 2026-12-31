@@ -52,7 +52,11 @@ void deliver_event(EngineHandle* handle, int32_t code, const std::string& messag
 extern "C" {
 
 EngineHandle* engine_create(void) {
-  return new (std::nothrow) EngineHandle{};
+  try {
+    return new (std::nothrow) EngineHandle{};
+  } catch (...) {
+    return nullptr;
+  }
 }
 
 void engine_set_event_callback(EngineHandle* handle,
@@ -72,10 +76,14 @@ void engine_set_event_callback(EngineHandle* handle,
 int32_t engine_post_event(EngineHandle* handle, int32_t code,
                           const char* payload) {
   if (handle == nullptr || payload == nullptr) return 0;
-  const std::string message(payload);
-  return handle->scheduler.submit([handle, code, message] {
-    deliver_event(handle, code, message);
-  }) ? 1 : 0;
+  try {
+    const std::string message(payload);
+    return handle->scheduler.submit([handle, code, message] {
+      deliver_event(handle, code, message);
+    }) ? 1 : 0;
+  } catch (...) {
+    return 0;
+  }
 }
 
 void engine_free_string(EngineHandle*, const char* payload) {
