@@ -96,7 +96,7 @@ class _CloudGamingScreenState extends State<CloudGamingScreen> {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Xbox Cloud Gaming and Xbox Remote Play',
+                  'Xbox Cloud Gaming, Xbox Remote Play, and GeForce NOW',
                   style: TextStyle(color: Colors.white70),
                 ),
               ],
