@@ -4,6 +4,7 @@ import 'console_platforms_screen.dart';
 import 'playstation_experience_screen.dart';
 import 'pspad_settings_screen.dart';
 import 'original_xbox_screen.dart';
+import 'cloud_gaming_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -194,6 +195,19 @@ class DashboardScreen extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const ConsolePlatformsScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
+                          color: const Color(0xFF0B6E39),
+                          icon: Icons.cloud_queue,
+                          title: 'Cloud Gaming',
+                          subtitle: 'Xbox Cloud · Remote Play',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CloudGamingScreen(),
                             ),
                           ),
                         ),
@@ -587,6 +601,7 @@ class _DashboardSearchDelegate extends SearchDelegate<String> {
     'PlayStation',
     'Xbox',
     'Original Xbox',
+    'Cloud Gaming',
     'Windows',
     'Native Engine',
     'Interconnect Lab',
