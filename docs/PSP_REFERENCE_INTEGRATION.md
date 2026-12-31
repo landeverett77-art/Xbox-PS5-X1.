@@ -104,3 +104,7 @@ The PSP-Arkfive organization is a broader, actively maintained PSP custom-firmwa
 
 The organization listing identifies 16 public repositories. This index records the named projects surfaced in the listing; it is a research map, not a claim that every repository has been cloned, built, audited, or integrated. Several projects handle firmware installation, custom IPLs, recovery, or kernel-level behavior and remain deliberately outside the user-mode dashboard scope.
 
+
+## Related PlayStation cloud services
+
+PSN account profiles, trophies, play history, libraries and store data are documented separately in [`PLAYSTATION_NETWORK_INTEGRATION.md`](./PLAYSTATION_NETWORK_INTEGRATION.md). Do not confuse PSN cloud APIs with PSP `sceNet`, infrastructure Wi-Fi, or Ad-Hoc networking.
