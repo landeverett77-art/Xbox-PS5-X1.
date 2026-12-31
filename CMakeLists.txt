@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(xbox_ps5_x1_native VERSION 0.2.0 LANGUAGES CXX)
 
+# Export compiler flags for clangd and other LSP-based C++ tooling.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 option(XBOX_CORE_BUILD_TESTS "Build native core tests" ON)
 find_package(Threads REQUIRED)
 
