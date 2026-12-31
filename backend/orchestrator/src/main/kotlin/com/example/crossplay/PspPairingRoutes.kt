@@ -34,6 +34,15 @@ data class PspDevicePollResponse(
     val error: String? = null
 )
 
+internal enum class PspPairingPollState { PENDING, EXPIRED, DENIED }
+
+internal fun classifyPspPairingPoll(status: String, expiresAtEpochSeconds: Long, nowEpochSeconds: Long): PspPairingPollState =
+    when {
+        nowEpochSeconds >= expiresAtEpochSeconds -> PspPairingPollState.EXPIRED
+        status == "PENDING" -> PspPairingPollState.PENDING
+        else -> PspPairingPollState.DENIED
+    }
+
 @Serializable
 private data class PspPairingRecord(
     val status: String,
@@ -90,16 +99,14 @@ class PspPairingRoutes(
                     return@get
                 }
 
-                if (Instant.now().epochSecond >= record.expires_at_epoch_seconds) {
-                    redis.del(pairingKey(digest))
-                    call.respond(HttpStatusCode.BadRequest, PspDevicePollResponse("expired_token"))
-                    return@get
-                }
-
-                when (record.status) {
-                    "PENDING" -> call.respond(HttpStatusCode.Accepted, PspDevicePollResponse("authorization_pending"))
+                when (classifyPspPairingPoll(record.status, record.expires_at_epoch_seconds, Instant.now().epochSecond)) {
+                    PspPairingPollState.EXPIRED -> {
+                        redis.del(pairingKey(digest))
+                        call.respond(HttpStatusCode.BadRequest, PspDevicePollResponse("expired_token"))
+                    }
+                    PspPairingPollState.PENDING -> call.respond(HttpStatusCode.Accepted, PspDevicePollResponse("authorization_pending"))
                     // No route can set AUTHORIZED yet: the Sony OAuth callback is intentionally not enabled.
-                    else -> call.respond(HttpStatusCode.BadRequest, PspDevicePollResponse("access_denied", error = "pairing_not_authorized"))
+                    PspPairingPollState.DENIED -> call.respond(HttpStatusCode.BadRequest, PspDevicePollResponse("access_denied", error = "pairing_not_authorized"))
                 }
             }
         }
