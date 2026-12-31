@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.onEngineTap});
+
+  final VoidCallback? onEngineTap;
 
   static const _blue = Color(0xFF0878D1);
   static const _deepBlue = Color(0xFF063A91);
@@ -127,7 +129,7 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.memory,
                           title: 'Native Engine',
                           subtitle: 'C++ core status',
-                          onTap: () {},
+                          onTap: onEngineTap ?? () {},
                         ),
                         _MetroTile(
                           width: tileWidth * 2 + gap,
