@@ -7,7 +7,7 @@ namespace xbox_core {
 
 JobScheduler::JobScheduler(std::size_t worker_count) {
   if (worker_count == 0) {
-    worker_count = std::max<std::size_t>(1, std::thread::hardware_concurrency());
+    worker_count = std::min<std::size_t>(4, std::max<std::size_t>(1, std::thread::hardware_concurrency()));
   }
   workers_.reserve(worker_count);
   for (std::size_t i = 0; i < worker_count; ++i) {
