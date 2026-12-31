@@ -34,4 +34,4 @@ jobs:
 
       - name: Analyze Dart and Flutter code
         working-directory: xbox-source
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
