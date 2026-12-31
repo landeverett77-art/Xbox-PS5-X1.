@@ -2,6 +2,8 @@
 
 #include "engine_scheduler.h"
 
+#include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <cstring>
 #include <memory>
@@ -11,6 +13,7 @@
 
 struct EngineHandle {
   xbox_core::JobScheduler scheduler;
+  std::atomic<double> elapsed_seconds{0.0};
   std::mutex callback_mutex;
   std::condition_variable callback_idle;
   EngineEventCallback callback{nullptr};
@@ -86,10 +89,15 @@ void engine_destroy(EngineHandle* handle) {
   delete handle;
 }
 
-void engine_tick(EngineHandle*, double delta_seconds) {
-  // The frame clock is accepted by the stable ABI. Simulation systems will
-  // consume it as they are added; invalid deltas are intentionally ignored.
-  if (delta_seconds <= 0.0) return;
+void engine_tick(EngineHandle* handle, double delta_seconds) {
+  if (handle == nullptr || !std::isfinite(delta_seconds) || delta_seconds <= 0.0) return;
+  double previous = handle->elapsed_seconds.load(std::memory_order_relaxed);
+  while (!handle->elapsed_seconds.compare_exchange_weak(
+      previous, previous + delta_seconds, std::memory_order_relaxed)) {}
+}
+
+double engine_elapsed_seconds(EngineHandle* handle) {
+  return handle == nullptr ? 0.0 : handle->elapsed_seconds.load(std::memory_order_relaxed);
 }
 
 uint32_t engine_api_version(void) {
