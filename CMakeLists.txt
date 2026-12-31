@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(xbox_ps5_x1_native VERSION 0.2.0 LANGUAGES CXX)
 
 option(XBOX_CORE_BUILD_TESTS "Build native core tests" ON)
+find_package(Threads REQUIRED)
 
 add_library(xbox_core STATIC native/src/xbox_core.cpp)
 target_include_directories(xbox_core PUBLIC native/include)
@@ -14,6 +15,7 @@ add_library(engine_runtime STATIC
 )
 target_include_directories(engine_runtime PUBLIC native/include)
 target_compile_features(engine_runtime PUBLIC cxx_std_17)
+target_link_libraries(engine_runtime PUBLIC Threads::Threads)
 set_target_properties(engine_runtime PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
 
 add_library(engine SHARED native/src/engine_c_api.cpp)
