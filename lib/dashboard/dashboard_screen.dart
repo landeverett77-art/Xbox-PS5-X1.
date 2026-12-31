@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'game_allocation_screen.dart';
 import 'console_platforms_screen.dart';
 import 'playstation_experience_screen.dart';
+import 'unified_library_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -226,14 +227,12 @@ class DashboardScreen extends StatelessWidget {
                           height: tileWidth,
                           color: _orange,
                           icon: Icons.storage,
-                          title: 'Library',
-                          subtitle: 'Games & apps',
-                          onTap: () => _openSection(
-                            context,
-                            title: 'Library',
-                            subtitle: 'Games & apps',
-                            icon: Icons.storage,
-                            color: _orange,
+                          title: 'Unified Library',
+                          subtitle: 'Steam · Xbox · PC storefronts',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const UnifiedLibraryScreen(),
+                            ),
                           ),
                         ),
                         _MetroTile(
