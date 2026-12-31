@@ -70,7 +70,7 @@ class PspPairingRoutes(
             }
 
             get("/device/poll") {
-                call.response.header("Cache-Control", "no-store")
+                call.response.headers.append(HttpHeaders.CacheControl, "no-store")
                 val rawCode = call.request.queryParameters["device_code"]
                 if (rawCode.isNullOrBlank() || rawCode.length !in 32..128) {
                     call.respond(HttpStatusCode.BadRequest, mapOf("error" to "invalid_device_code"))
