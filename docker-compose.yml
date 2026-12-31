@@ -1,0 +1,27 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  orchestrator:
+    build:
+      context: ./backend/orchestrator
+    environment:
+      PORT: "8080"
+      REDIS_URL: redis://redis:6379
+      JWT_HS256_SECRET: ${JWT_HS256_SECRET:?Set JWT_HS256_SECRET to a random secret of at least 32 characters}
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  redis-data:
