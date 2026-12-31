@@ -25,16 +25,31 @@ jobs:
           - windows-latest
 
     steps:
-      - name: Check out source
+      - name: Check out source (Unix)
+        if: runner.os != 'Windows'
         uses: actions/checkout@v4
         with:
           path: xbox-source
 
+      # The repository name ends in a period, which Windows cannot use as a
+      # directory name. Clone to a safe path rather than using GITHUB_WORKSPACE.
+      - name: Check out source (Windows-safe path)
+        if: runner.os == 'Windows'
+        working-directory: D:\a
+        run: |
+          git init xbox-source
+          git -C xbox-source remote add origin "https://github.com/${{ github.repository }}"
+          git -C xbox-source fetch --depth=1 origin "${{ github.sha }}"
+          git -C xbox-source checkout --detach FETCH_HEAD
+
       - name: Configure
+        working-directory: ${{ runner.os == 'Windows' && 'D:\a' || '.' }}
         run: cmake -S xbox-source -B xbox-source/build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
+        working-directory: ${{ runner.os == 'Windows' && 'D:\a' || '.' }}
         run: cmake --build xbox-source/build --config Release --parallel
 
       - name: Test
+        working-directory: ${{ runner.os == 'Windows' && 'D:\a' || '.' }}
         run: ctest --test-dir xbox-source/build -C Release --output-on-failure
