@@ -14,9 +14,22 @@ The adapter does not require custom firmware, a kernel PRX, raw MMIO, Shizuku, a
 
 ## Build
 
-Install the PSPDEV toolchain and PSPSDK using their official installation instructions, then run make from this directory.
+Install the PSPDEV toolchain and PSPSDK using their official installation instructions. This target supports both build paths:
 
-The build expects PSPSDK and the PSPDEV compiler tools to be configured by the installed toolchain. The default project CMake build does not include this directory.
+### PSPSDK Makefile
+
+Run `make` from this directory with `PSPSDK` and the PSPDEV compiler tools configured.
+
+### PSPDEV CMake
+
+From the repository root, configure and build the PSP subproject with the PSPDEV wrapper:
+
+```sh
+psp-cmake -S platform/psp -B build/psp
+cmake --build build/psp
+```
+
+The PSP-specific `CMakeLists.txt` uses `src/main.c` and `src/psp_input.c`; it does not replace or modify the repository-root CMake project. Both build paths target the existing controller-dashboard prototype. The supplied PSN OAuth networking sample has not yet been added as a source file or wired into this target.
 
 ## Boundaries
 
