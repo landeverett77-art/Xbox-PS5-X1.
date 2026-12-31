@@ -39,3 +39,30 @@ Do not request, store in source control, log, or expose PSN session cookies, NPS
 ## Implementation status
 
 The current application profiles and selector are informational UI and native metadata only. They do not connect to consoles, invoke vendor SDKs, enumerate a user's games, change console resource allocation, or perform transfers. Those capabilities require separately implemented and tested platform adapters.
+
+## Optional upstream compatibility and graphics references
+
+These integrations are companion/reference modules. They do not change the first-class console profiles above and do not imply a live device connection.
+
+### FSR4 Linux Handheld
+
+- Upstream: [aby11364/fsr4-linux-handheld](https://github.com/aby11364/fsr4-linux-handheld), release v1.0.0.
+- Purpose: installer workflow for AMD FSR 4.1.2 INT8 Lite on supported AMD Linux gaming handhelds, using OptiScaler and Proton.
+- Upstream-tested configuration: ROG Xbox Ally X, Bazzite 44 and GE-Proton 11. The project describes other RDNA 3 / 3.5 devices and Linux distributions as less thoroughly validated.
+- Prerequisites described upstream include AMD graphics, Mesa RADV, Proton 11+, Steam and a compatible game's upscaling option.
+- This is not an Android feature, an Xbox console feature, or a generic emulator enhancement. Do not install its Linux scripts or bundle its binaries in this Android application.
+- Upstream warns that its DLL-injection approach can conflict with anti-cheat and lead to enforcement action. Do not recommend use in protected online games.
+- The upstream repository's MIT license covers its installer scripts; bundled third-party components retain their own licenses.
+
+### TrinityXSX
+
+- Upstream: [grzegorz2047/TrinityXSX](https://github.com/grzegorz2047/TrinityXSX), release v0.3.1 (2026-12-31).
+- Purpose: experimental PS5 homebrew compatibility runtime for selected Xbox Series X|S GDK software.
+- The upstream stack is Prospero/PS5-specific and includes XCL, vkd3d-proton, DXVK, Wine and related components.
+- This is not an Android emulator, not an Xbox-console runtime, and not the application's Original Xbox/xemu integration. Compatibility remains experimental and title-dependent.
+- Keep TrinityXSX isolated from PSN authentication, PSBox cloud gaming, PSP integration and Original Xbox emulation. Do not bundle PS5 system software, proprietary SDKs or upstream binary packages.
+- Review licenses for every dependency before redistribution. The repository-level MIT license does not supersede third-party licenses, including GPL-licensed components.
+
+### Application implementation status
+
+The dashboard exposes informational reference screens for both projects. The screens do not download, install, detect devices, invoke upstream runtimes, or claim compatibility testing. A future native companion workflow must be designed and tested on its actual supported Linux handheld or PS5 homebrew environment; it must not be represented as running inside Android.
