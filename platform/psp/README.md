@@ -29,3 +29,7 @@ The build expects PSPSDK and the PSPDEV compiler tools to be configured by the i
 ## Validation status
 
 The source has been added, but no PSPSDK cross-build or physical-device test has been run in this environment. Do not treat the EBOOT as produced until the PSPDEV toolchain build succeeds.
+
+## IPL SDK is not an application dependency
+
+The separate GPL-2.0 PSP_IPL_SDK repository is for Initial Program Loader and early boot code. It is documented in `docs/PSP_REFERENCE_INTEGRATION.md` as a research-only boot-chain layer. It is not linked into this EBOOT target and is not used for NAND, flash, or firmware writes.
