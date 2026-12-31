@@ -7,40 +7,48 @@ class Fsr4LinuxHandheldScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const _ReferenceScreen(
-        title: 'FSR4 Linux Handheld',
-        subtitle: 'Optional graphics optimization · Linux gaming handhelds',
+        title: 'Xbox Ally · FSR Upscaling',
+        subtitle: 'Target: standard ROG Xbox Ally (2025) · RC73YA',
         color: Color(0xFF176B91),
         icon: Icons.speed,
-        status: 'UPSTREAM REFERENCE · NOT AN ANDROID FEATURE',
+        status: 'WINDOWS TARGET · LINUX SCRIPT IS A SEPARATE PATH',
         sections: [
           _ReferenceSection(
-            title: 'What it does',
+            title: 'Your handheld',
             bullets: [
-              'Installer workflow for AMD FSR 4.1.2 INT8 Lite on supported Linux gaming handhelds.',
-              'Uses OptiScaler with Proton to expose supported upscaling paths in compatible games.',
-              'Upstream release v1.0.0; tested by its maintainer on ROG Xbox Ally X with Bazzite 44 and GE-Proton 11.',
+              'The standard ROG Xbox Ally (RC73YA) uses the AMD Ryzen Z2 A processor with integrated RDNA 2 graphics.',
+              'ASUS lists Windows 11 Home, 16GB LPDDR5-6400 memory and a 512GB PCIe 4.0 M.2 2280 SSD.',
+              'Do not confuse this model with the higher-spec ROG Xbox Ally X, which uses a different processor and graphics configuration.',
             ],
           ),
           _ReferenceSection(
-            title: 'Requirements and limits',
+            title: 'FSR 4.1.2 support',
             bullets: [
-              'AMD GPU with Mesa RADV, Proton 11+, Steam, and a game exposing a compatible DLSS, FSR, or XeSS option.',
-              'Other RDNA 3 / 3.5 handhelds and other Linux distributions are not equally validated.',
-              'This is not a universal FPS boost, Android graphics driver, Xbox console feature, or built-in app runtime.',
-              'Avoid online games protected by anti-cheat: the upstream method uses DLL injection and may result in enforcement action.',
+              'AMD GPUOpen lists Ryzen Z2 A among processors supported by the lightweight INT8 model for FSR Upscaling 4.1.2.',
+              'Use the AMD Windows driver/software path and compatible game integration for the Windows-based Ally. Performance and image quality depend on the game, driver and settings.',
+              'FSR Upscaling is not a guaranteed system-wide FPS switch; supported games must expose a compatible integration path.',
+            ],
+          ),
+          _ReferenceSection(
+            title: 'Linux handheld project — separate option',
+            bullets: [
+              'The linked fsr4-linux-handheld project is an OptiScaler + Proton installer for Linux. Its documented test device is the ROG Xbox Ally X with Bazzite 44 and GE-Proton 11.',
+              'That upstream test does not establish support for the standard Xbox Ally or its stock Windows installation. Do not run its Linux scripts on Windows.',
+              'A Linux installation would need its own compatibility validation on the exact standard Ally model before we label it supported.',
+              'The upstream DLL-injection workflow may conflict with anti-cheat and risk enforcement action. Avoid protected online games.',
             ],
           ),
           _ReferenceSection(
             title: 'Integration boundary',
             bullets: [
-              'Keep as an optional Linux-handheld companion/reference. Do not bundle upstream binaries or attempt to install them on Android.',
-              'Installer scripts are MIT-licensed; bundled third-party components retain their own licenses.',
+              'This app records the hardware target and links to official AMD guidance; it does not install drivers, modify games, inject DLLs or tune the handheld.',
+              'Keep Linux scripts and third-party binaries out of the Android app. Review component licenses before redistribution.',
             ],
           ),
         ],
         sourceUrl:
-            'https://github.com/aby11364/fsr4-linux-handheld/releases/tag/v1.0.0',
-        sourceLabel: 'Official FSR4 Linux Handheld release v1.0.0',
+            'https://www.amd.com/en/products/graphics/technologies/fidelityfx/super-resolution.html',
+        sourceLabel: 'AMD FSR requirements and supported hardware',
       );
 }
 
