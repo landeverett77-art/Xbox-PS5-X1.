@@ -89,3 +89,54 @@ Never place a PlayFab title secret in the client.
 - [PlayFab Client Link PSN Account API](https://learn.microsoft.com/en-us/rest/api/playfab/client/account-management/link-psn-account?view=playfab-rest)
 - [PlayFab Client Login With Xbox API](https://learn.microsoft.com/en-us/rest/api/playfab/client/authentication/login-with-xbox?view=playfab-rest)
 - [PlayFab Xbox sign-in with XUser](https://learn.microsoft.com/en-us/xbox/playfab/sdks/unified-sdk/quickstart-core)
+
+
+## Review of the submitted Kotlin implementation
+
+The submitted function is a useful flow sketch, but it is not ready to compile or
+ship as written:
+
+- `PlayFabClientAPI.LoginWithXbox(...)` and
+  `PlayFabClientAPI.LinkPSNAccount(...)` are treated as synchronous calls that
+  return result objects. The Java SDK API is callback-based in its documented
+  usage; use the exact callback overloads exposed by the SDK version actually
+  included, then bridge those callbacks into suspending functions.
+- `LinkPSNAccountRequest` is missing the required `RedirectUri`. It must match
+  the redirect URI used when the PSN authorization code was obtained.
+- `CreateAccount = true` can create a new PlayFab account when the Xbox identity
+  is not already linked. That may create a separate progression profile rather
+  than link to the player's existing one. Make account creation an explicit
+  onboarding decision; do not silently enable it as part of an account-link
+  operation.
+- The PSN link call must execute under the session ticket returned by the Xbox
+  login. Verify the SDK's authenticated-session handling and ensure the same
+  client instance/session context is used for the link request.
+- `PlayFabSettings.TitleId` is process-global configuration. Initialize it
+  once from trusted application configuration before starting concurrent API
+  calls; do not change it inside each user's suspend function.
+- Do not log the PlayFab ID alongside authentication activity, and never log
+  XSTS tokens, PSN authorization codes, session tickets, EntityTokens, or raw
+  request/response objects. Surface sanitized error codes/messages to the UI.
+- Catch and propagate both transport/SDK errors and coroutine cancellation.
+  Cancellation must not leave a callback completing into an abandoned operation.
+
+The corrected request data shape is:
+
+```kotlin
+val linkPsnRequest = LinkPSNAccountRequest().apply {
+    AuthCode = psnAuthCode
+    RedirectUri = psnRedirectUri
+    IssuerId = psnIssuerId
+    ForceLink = false
+}
+```
+
+This request must be sent only after a successful Xbox login has established the
+intended player's PlayFab session. If the PSN identity is already attached to
+another PlayFab account, stop and route to account recovery; do not retry with
+`ForceLink = true`.
+
+No Kotlin source was added because this repository still has no Android Gradle
+module or verified Java SDK artifact/API version. The implementation should be
+added after the SDK source/version and callback signatures are pinned, so the
+coroutine adapter compiles against a real dependency rather than an assumed API.
