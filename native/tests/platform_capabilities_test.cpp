@@ -30,6 +30,14 @@ int main() {
   assert(HasFeature(*psp, PlatformFeature::kPspMediaEngine));
   assert(!HasFeature(*psp, PlatformFeature::kPspRemotePlayHost));
 
+  const auto* ps4 = GetPlatformProfile(ConsolePlatform::kPlayStation4);
+  assert(ps4 != nullptr);
+  assert(HasFeature(*ps4, PlatformFeature::kJaguarCpu));
+  assert(HasFeature(*ps4, PlatformFeature::kGcnGraphics));
+  assert(HasFeature(*ps4, PlatformFeature::kUnifiedMemory));
+  assert(!HasFeature(*ps4, PlatformFeature::kPspRemotePlayHost));
+  assert(ps4->adapter == AdapterAvailability::kProprietarySdkRequired);
+
   const auto* ps5 = GetPlatformProfile(ConsolePlatform::kPlayStation5);
   assert(ps5 != nullptr);
   assert(HasFeature(*ps5, PlatformFeature::kZen2Cpu));
@@ -37,6 +45,9 @@ int main() {
   assert(HasFeature(*ps5, PlatformFeature::kUnifiedMemory));
   assert(HasFeature(*ps5, PlatformFeature::kHardwareDecompression));
   assert(!HasFeature(*ps5, PlatformFeature::kPspRemotePlayHost));
+  assert(!HasFeature(*ps5, PlatformFeature::kPspSecondScreen));
+  assert(!HasFeature(*ps5, PlatformFeature::kPspContentTransfer));
+  assert(ps5->adapter == AdapterAvailability::kProprietarySdkRequired);
 
   const auto* xbox_one = GetPlatformProfile(ConsolePlatform::kXboxOne);
   assert(xbox_one != nullptr);
