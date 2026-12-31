@@ -14,6 +14,25 @@ class DashboardScreen extends StatelessWidget {
   static const _green = Color(0xFF168B48);
   static const _orange = Color(0xFFE87518);
 
+  void _openSection(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _DashboardSectionScreen(
+          title: title,
+          subtitle: subtitle,
+          icon: icon,
+          color: color,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,7 +112,13 @@ class DashboardScreen extends StatelessWidget {
                           title: 'Console Hub',
                           subtitle: 'Your gaming systems',
                           featured: true,
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Console Hub',
+                            subtitle: 'Your gaming systems',
+                            icon: Icons.dashboard_customize,
+                            color: _blue,
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -102,7 +127,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.sports_esports,
                           title: 'PlayStation',
                           subtitle: 'PS3 · PS5',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'PlayStation',
+                            subtitle: 'PS3 · PS5',
+                            icon: Icons.sports_esports,
+                            color: _purple,
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -111,7 +142,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.gamepad,
                           title: 'Xbox',
                           subtitle: 'Xbox ecosystem',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Xbox',
+                            subtitle: 'Xbox ecosystem',
+                            icon: Icons.gamepad,
+                            color: _green,
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -120,7 +157,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.computer,
                           title: 'Windows',
                           subtitle: 'PC companion',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Windows',
+                            subtitle: 'PC companion',
+                            icon: Icons.computer,
+                            color: _cyan,
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -138,7 +181,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.sync_alt,
                           title: 'Interconnect Lab',
                           subtitle: 'DMA · shared memory · event pipeline',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Interconnect Lab',
+                            subtitle: 'DMA · shared memory · event pipeline',
+                            icon: Icons.sync_alt,
+                            color: Color(0xFF174D77),
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -147,7 +196,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.storage,
                           title: 'Library',
                           subtitle: 'Games & apps',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Library',
+                            subtitle: 'Games & apps',
+                            icon: Icons.storage,
+                            color: _orange,
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -156,7 +211,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.cloud_download,
                           title: 'Downloads',
                           subtitle: 'Install queue',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Downloads',
+                            subtitle: 'Install queue',
+                            icon: Icons.cloud_download,
+                            color: Color(0xFF4D5968),
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -165,7 +226,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.emoji_events,
                           title: 'Achievements',
                           subtitle: 'Trophies & gamerscore',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Achievements',
+                            subtitle: 'Trophies & gamerscore',
+                            icon: Icons.emoji_events,
+                            color: Color(0xFF8B315B),
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth * 2 + gap,
@@ -174,7 +241,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.analytics,
                           title: 'System Monitor',
                           subtitle: 'Performance · connectivity · diagnostics',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'System Monitor',
+                            subtitle: 'Performance · connectivity · diagnostics',
+                            icon: Icons.analytics,
+                            color: Color(0xFF293B55),
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -183,7 +256,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.people_alt,
                           title: 'Friends',
                           subtitle: 'Social activity',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Friends',
+                            subtitle: 'Social activity',
+                            icon: Icons.people_alt,
+                            color: Color(0xFF246B64),
+                          ),
                         ),
                         _MetroTile(
                           width: tileWidth,
@@ -192,7 +271,13 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.settings,
                           title: 'Settings',
                           subtitle: 'Preferences',
-                          onTap: () {},
+                          onTap: () => _openSection(
+                            context,
+                            title: 'Settings',
+                            subtitle: 'Preferences',
+                            icon: Icons.settings,
+                            color: Color(0xFF5C4A91),
+                          ),
                         ),
                       ],
                     ),
@@ -349,6 +434,84 @@ class _MetroTile extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _DashboardSectionScreen extends StatelessWidget {
+  const _DashboardSectionScreen({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF101820),
+      appBar: AppBar(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        title: Text(title),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 42,
+                  backgroundColor: color,
+                  child: Icon(icon, color: Colors.white, size: 42),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w300,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 15),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  color: const Color(0xFF1D2B3A),
+                  child: const Text(
+                    'Navigation is connected. This section is a foundation for its live console data and controls; no device connection or account data is claimed yet.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, height: 1.45),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Back to Start'),
+                ),
+              ],
             ),
           ),
         ),
