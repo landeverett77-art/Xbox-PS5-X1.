@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'game_allocation_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -138,6 +139,19 @@ class DashboardScreen extends StatelessWidget {
                             subtitle: 'Your gaming systems',
                             icon: Icons.dashboard_customize,
                             color: _blue,
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth * 2 + gap,
+                          height: tileWidth,
+                          color: const Color(0xFFB44716),
+                          icon: Icons.tune,
+                          title: 'Game Allocation',
+                          subtitle: 'Storage · install priority · performance budget',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const GameAllocationScreen(),
+                            ),
                           ),
                         ),
                         _MetroTile(
