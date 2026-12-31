@@ -4,7 +4,10 @@ project(xbox_ps5_x1_native VERSION 0.2.0 LANGUAGES CXX)
 option(XBOX_CORE_BUILD_TESTS "Build native core tests" ON)
 find_package(Threads REQUIRED)
 
-add_library(xbox_core STATIC native/src/xbox_core.cpp)
+add_library(xbox_core STATIC
+  native/src/xbox_core.cpp
+  native/src/platform_capabilities.cpp
+)
 target_include_directories(xbox_core PUBLIC native/include)
 target_compile_features(xbox_core PUBLIC cxx_std_17)
 set_target_properties(xbox_core PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
@@ -45,6 +48,10 @@ if(XBOX_CORE_BUILD_TESTS AND NOT ANDROID)
   add_executable(xbox_core_test native/tests/xbox_core_test.cpp)
   target_link_libraries(xbox_core_test PRIVATE xbox_core)
   add_test(NAME xbox_core_test COMMAND xbox_core_test)
+
+  add_executable(platform_capabilities_test native/tests/platform_capabilities_test.cpp)
+  target_link_libraries(platform_capabilities_test PRIVATE xbox_core)
+  add_test(NAME platform_capabilities_test COMMAND platform_capabilities_test)
 
   add_executable(engine_runtime_test native/tests/engine_runtime_test.cpp)
   target_link_libraries(engine_runtime_test PRIVATE engine engine_runtime)
