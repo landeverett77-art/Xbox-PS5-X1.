@@ -25,6 +25,7 @@ import io.lettuce.core.pubsub.RedisPubSubAdapter
 import java.time.Duration
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Serializable data class ApiError(val error: String)
 @Serializable data class JoinRequest(val platform: String)
@@ -51,7 +52,7 @@ fun main() {
     embeddedServer(Netty, port = port) {
         install(ContentNegotiation) { json(codec) }
         install(CallLogging)
-        install(WebSockets) { pingPeriod = Duration.ofSeconds(20); timeout = Duration.ofSeconds(30); maxFrameSize = 16 * 1024L }
+        install(WebSockets) { pingPeriod = 20.seconds; timeout = 30.seconds; maxFrameSize = 16 * 1024L }
         routing {
             PspPairingRoutes(
                 redis = redisConnection.sync(),
@@ -123,7 +124,7 @@ fun main() {
                 val lobbyId = call.parameters["lobbyId"]?.takeIf(::validLobbyId)
                 if (identity == null || lobbyId == null) { close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unauthorized_or_invalid_lobby")); return@webSocket }
                 val commands = redisConnection.sync()
-                if (commands.hexists("lobby:$lobbyId:members", identity.playerId) != 1L) { close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "join_lobby_first")); return@webSocket }
+                if (!commands.hexists("lobby:$lobbyId:members", identity.playerId)) { close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "join_lobby_first")); return@webSocket }
                 val pubsubConnection = redis.connectPubSub()
                 val pubsub = pubsubConnection.sync()
                 val eventQueue = Channel<String>(Channel.BUFFERED)
