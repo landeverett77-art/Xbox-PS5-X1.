@@ -1,15 +1,14 @@
 cmake_minimum_required(VERSION 3.20)
 project(xbox_ps5_x1_native VERSION 0.2.0 LANGUAGES CXX)
 
-# Export compiler flags for clangd and other LSP-based C++ tooling.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 option(XBOX_CORE_BUILD_TESTS "Build native core tests" ON)
 find_package(Threads REQUIRED)
 
 add_library(xbox_core STATIC
   native/src/xbox_core.cpp
   native/src/platform_capabilities.cpp
+  native/src/controller_matrix.cpp
 )
 target_include_directories(xbox_core PUBLIC native/include)
 target_compile_features(xbox_core PUBLIC cxx_std_17)
@@ -55,6 +54,10 @@ if(XBOX_CORE_BUILD_TESTS AND NOT ANDROID)
   add_executable(platform_capabilities_test native/tests/platform_capabilities_test.cpp)
   target_link_libraries(platform_capabilities_test PRIVATE xbox_core)
   add_test(NAME platform_capabilities_test COMMAND platform_capabilities_test)
+
+  add_executable(controller_matrix_test native/tests/controller_matrix_test.cpp)
+  target_link_libraries(controller_matrix_test PRIVATE xbox_core)
+  add_test(NAME controller_matrix_test COMMAND controller_matrix_test)
 
   add_executable(engine_runtime_test native/tests/engine_runtime_test.cpp)
   target_link_libraries(engine_runtime_test PRIVATE engine engine_runtime)
