@@ -1,0 +1,42 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xbox_ps5_x1/library/steam_vdf_parser.dart';
+
+void main() {
+  group('SteamVdfParser.parseLibraryFolders', () {
+    test('parses modern library entries and app ids', () {
+      const vdf = '''
+      "libraryfolders"
+      {
+        "0"
+        {
+          "path" "C:\\\\Program Files (x86)\\\\Steam"
+          "apps" { "570" "1234" "730" "5678" }
+        }
+        "1"
+        {
+          "path" "D:\\\\SteamLibrary"
+          "apps" { "440" "999" }
+        }
+      }
+      ''';
+      final libraries = SteamVdfParser.parseLibraryFolders(vdf);
+      expect(libraries, hasLength(2));
+      expect(libraries[0].path, r'C:\Program Files (x86)\Steam');
+      expect(libraries[0].appIds, containsAll(<int>[570, 730]));
+      expect(libraries[1].appIds, <int>[440]);
+    });
+
+    test('supports legacy string-valued entries', () {
+      const vdf = '"libraryfolders" { "0" "C:\\\\Steam" }';
+      final libraries = SteamVdfParser.parseLibraryFolders(vdf);
+      expect(libraries.single.path, r'C:\Steam');
+    });
+
+    test('rejects malformed unclosed objects', () {
+      expect(
+        () => SteamVdfParser.parseLibraryFolders('"libraryfolders" { "0" {'),
+        throwsFormatException,
+      );
+    });
+  });
+}
