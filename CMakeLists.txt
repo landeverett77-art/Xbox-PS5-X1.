@@ -12,6 +12,7 @@ set_target_properties(xbox_core PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDE
 add_library(engine_runtime STATIC
   native/src/engine_scheduler.cpp
   native/src/resource_pipeline.cpp
+  native/src/aligned_buffer.cpp
 )
 target_include_directories(engine_runtime PUBLIC native/include)
 target_compile_features(engine_runtime PUBLIC cxx_std_17)
