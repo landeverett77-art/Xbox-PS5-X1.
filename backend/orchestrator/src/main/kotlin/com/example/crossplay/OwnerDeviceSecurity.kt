@@ -29,6 +29,15 @@ object OwnerDeviceSecurity {
         val ownerSignatureBase64: String
     )
 
+    @Serializable
+    data class OwnerAction(
+        val action: String,
+        val deviceId: String,
+        val timestampEpochSeconds: Long,
+        val nonce: String,
+        val signatureBase64: String
+    )
+
     data class SignedRequest(
         val method: String,
         val pathAndQuery: String,
@@ -67,6 +76,19 @@ object OwnerDeviceSecurity {
 
         return verifyEd25519(devicePublicKeyBase64, canonicalRequest(request), request.signatureBase64)
     }
+
+    fun verifyOwnerAction(ownerPublicKeyBase64: String, action: OwnerAction, nowEpochSeconds: Long): Boolean {
+        if (action.action !in setOf("revoke-device") || !validIdentifier(action.deviceId) ||
+            action.timestampEpochSeconds < nowEpochSeconds - MAX_CLOCK_SKEW_SECONDS ||
+            action.timestampEpochSeconds > nowEpochSeconds + MAX_CLOCK_SKEW_SECONDS ||
+            !action.nonce.matches(Regex("[A-Za-z0-9_-]{22,128}"))) return false
+        return verifyEd25519(ownerPublicKeyBase64, canonicalOwnerAction(action), action.signatureBase64)
+    }
+
+    fun canonicalOwnerAction(action: OwnerAction): ByteArray = listOf(
+        "OWNER-DEVICE-ACTION-V1", action.action, action.deviceId,
+        action.timestampEpochSeconds.toString(), action.nonce
+    ).joinToString("\\n").toByteArray(StandardCharsets.UTF_8)
 
     fun canonicalGrant(grant: DeviceGrant): ByteArray = listOf(
         "OWNER-DEVICE-GRANT-V1", grant.ownerEntityId, grant.deviceId,
