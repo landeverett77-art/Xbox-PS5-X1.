@@ -6,6 +6,7 @@ import 'pspad_settings_screen.dart';
 import 'original_xbox_screen.dart';
 import 'cloud_gaming_screen.dart';
 import 'upstream_platforms_screen.dart';
+import 'pspad_controller_diagnostics_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -170,6 +171,20 @@ class DashboardScreen extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const PspadSettingsScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
+                          color: const Color(0xFF245B73),
+                          icon: Icons.gamepad,
+                          title: 'Controller Diagnostics',
+                          subtitle: 'Android · live input · device IDs',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const PspadControllerDiagnosticsScreen(),
                             ),
                           ),
                         ),
