@@ -28,7 +28,7 @@ class PspadConfig {
     final deadzone = rawDeadzone is num ? rawDeadzone.toInt() : 12;
     final invert = rawInvert is num ? rawInvert.toInt() != 0 : true;
     return PspadConfig(
-      deadzone: deadzone.clamp(0, 64),
+      deadzone: deadzone.clamp(0, 64).toInt(),
       invertLeftY: invert,
     );
   }
