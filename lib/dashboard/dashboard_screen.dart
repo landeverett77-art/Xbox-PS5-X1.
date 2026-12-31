@@ -254,6 +254,20 @@ class DashboardScreen extends StatelessWidget {
                         _MetroTile(
                           width: tileWidth,
                           height: tileWidth,
+                          color: const Color(0xFF246B64),
+                          icon: Icons.gamepad,
+                          title: 'Ally Controller',
+                          subtitle: 'M1/M2 · Steam Input · DualSense',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const AllyControllerExperienceScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
                           color: _cyan,
                           icon: Icons.computer,
                           title: 'Windows',
