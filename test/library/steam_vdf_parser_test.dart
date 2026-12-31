@@ -32,6 +32,31 @@ void main() {
       expect(libraries.single.path, r'C:\Steam');
     });
 
+
+    test('parses installed app manifests', () {
+      const acf = '''
+      "AppState"
+      {
+        "appid" "570"
+        "name" "Dota 2"
+        "installdir" "Dota 2"
+        "buildid" "123456"
+        "SizeOnDisk" "987654321"
+      }
+      ''';
+      final app = SteamVdfParser.parseAppManifest(acf);
+      expect(app, isNotNull);
+      expect(app!.appId, 570);
+      expect(app.name, 'Dota 2');
+      expect(app.installDirectory, 'Dota 2');
+      expect(app.buildId, '123456');
+      expect(app.sizeOnDisk, 987654321);
+    });
+
+    test('returns null for incomplete app manifests', () {
+      expect(SteamVdfParser.parseAppManifest('"AppState" { "name" "Missing ID" }'), isNull);
+    });
+
     test('rejects malformed unclosed objects', () {
       expect(
         () => SteamVdfParser.parseLibraryFolders('"libraryfolders" { "0" {'),
