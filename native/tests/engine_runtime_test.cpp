@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <utility>
 
 struct CallbackState {
@@ -35,6 +36,25 @@ static void on_engine_event(int32_t code, const char* payload, void* user_data) 
   }
   engine_free_string(state->handle, payload);
   state->ready.notify_one();
+}
+
+struct BlockingCallbackState {
+  EngineHandle* handle{nullptr};
+  std::mutex mutex;
+  std::condition_variable changed;
+  bool entered{false};
+  bool release{false};
+};
+
+static void on_blocking_event(int32_t, const char* payload, void* user_data) {
+  auto* state = static_cast<BlockingCallbackState*>(user_data);
+  {
+    std::unique_lock<std::mutex> lock(state->mutex);
+    state->entered = true;
+    state->changed.notify_one();
+    state->changed.wait(lock, [state] { return state->release; });
+  }
+  engine_free_string(state->handle, payload);
 }
 
 int main() {
@@ -82,7 +102,32 @@ int main() {
     assert(state.payload == "ready");
   }
   engine_set_event_callback(engine, nullptr, nullptr);
-  assert(engine_post_event(engine, 43, "detached") == 1);
+  BlockingCallbackState blocking;
+  blocking.handle = engine;
+  engine_set_event_callback(engine, on_blocking_event, &blocking);
+  assert(engine_post_event(engine, 44, "wait-for-detach") == 1);
+  {
+    std::unique_lock<std::mutex> lock(blocking.mutex);
+    const bool entered = blocking.changed.wait_for(
+        lock, std::chrono::seconds(2), [&blocking] { return blocking.entered; });
+    assert(entered);
+  }
+
+  std::atomic<bool> detached{false};
+  std::thread detacher([&] {
+    engine_set_event_callback(engine, nullptr, nullptr);
+    detached.store(true);
+  });
+  std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  assert(!detached.load());
+  {
+    std::lock_guard<std::mutex> lock(blocking.mutex);
+    blocking.release = true;
+  }
+  blocking.changed.notify_one();
+  detacher.join();
+  assert(detached.load());
+
   engine_destroy(engine);
   engine_destroy(nullptr);
   return 0;
