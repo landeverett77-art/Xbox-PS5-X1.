@@ -29,3 +29,19 @@ class SteamLibraryLocation {
   final String libraryId;
   final List<int> appIds;
 }
+
+class SteamInstalledApp {
+  const SteamInstalledApp({
+    required this.appId,
+    required this.name,
+    required this.installDirectory,
+    this.buildId,
+    this.sizeOnDisk,
+  });
+
+  final int appId;
+  final String name;
+  final String installDirectory;
+  final String? buildId;
+  final int? sizeOnDisk;
+}
