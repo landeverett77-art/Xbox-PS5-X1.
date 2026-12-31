@@ -53,12 +53,13 @@ class PspPairingRoutes(
 ) {
     fun register(route: Route) {
         with(route) {
-            post("/api/v1/psp/device/code") {
+            post("/device/code") {
                 if (!publicVerifyUrl.startsWith("https://")) {
                     call.respond(HttpStatusCode.ServiceUnavailable, mapOf("error" to "secure_verification_url_unconfigured"))
                     return@post
                 }
 
+                call.response.header("Cache-Control", "no-store")
                 val created = createPairing()
                 if (created == null) {
                     call.respond(HttpStatusCode.ServiceUnavailable, mapOf("error" to "pairing_temporarily_unavailable"))
@@ -67,7 +68,8 @@ class PspPairingRoutes(
                 call.respond(HttpStatusCode.OK, created)
             }
 
-            get("/api/v1/psp/device/poll") {
+            get("/device/poll") {
+                call.response.header("Cache-Control", "no-store")
                 val rawCode = call.request.queryParameters["device_code"]
                 if (rawCode.isNullOrBlank() || rawCode.length !in 32..128) {
                     call.respond(HttpStatusCode.BadRequest, mapOf("error" to "invalid_device_code"))
