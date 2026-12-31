@@ -37,3 +37,7 @@ jobs:
       - name: Analyze Dart and Flutter code
         working-directory: xbox-source
         run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter tests
+        working-directory: xbox-source
+        run: flutter test
