@@ -5,6 +5,16 @@ import 'package:ffi/ffi.dart';
 
 import 'engine_bindings.dart';
 
+typedef _FreeStringDart = void Function(
+  ffi.Pointer<ffi.Void>,
+  ffi.Pointer<Utf8>,
+);
+typedef _SetEventCallbackDart = void Function(
+  ffi.Pointer<ffi.Void>,
+  ffi.Pointer<ffi.NativeFunction<EngineEventNative>>,
+  ffi.Pointer<ffi.Void>,
+);
+
 class EngineEventStream {
   EngineEventStream(EngineBindings bindings, this._handle)
       : _freeString = bindings.freeString,
