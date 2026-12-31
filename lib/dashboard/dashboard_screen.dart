@@ -3,6 +3,7 @@ import 'game_allocation_screen.dart';
 import 'console_platforms_screen.dart';
 import 'playstation_experience_screen.dart';
 import 'controller_matrix_screen.dart';
+import 'unified_library_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -119,9 +120,10 @@ class DashboardScreen extends StatelessWidget {
                               subtitle: 'DMA · shared memory · event pipeline',
                               icon: Icons.sync_alt, color: const Color(0xFF174D77))),
                         _MetroTile(width: tileWidth, height: tileWidth, color: _orange,
-                          icon: Icons.storage, title: 'Library', subtitle: 'Games & apps',
-                          onTap: () => _openSection(context, title: 'Library', subtitle: 'Games & apps',
-                              icon: Icons.storage, color: _orange)),
+                          icon: Icons.storage, title: 'Unified Library',
+                          subtitle: 'Steam · Xbox · PC storefronts',
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const UnifiedLibraryScreen()))),
                         _MetroTile(width: tileWidth, height: tileWidth, color: const Color(0xFF4D5968),
                           icon: Icons.cloud_download, title: 'Downloads', subtitle: 'Install queue',
                           onTap: () => _openSection(context, title: 'Downloads', subtitle: 'Install queue',
