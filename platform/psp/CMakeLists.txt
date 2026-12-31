@@ -11,6 +11,7 @@ project(xbox_ps5_x1_psp C)
 add_executable(${PROJECT_NAME}
     src/main.c
     src/psp_input.c
+    src/psp_keymap.c
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
