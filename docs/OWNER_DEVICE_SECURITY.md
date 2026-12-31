@@ -30,10 +30,22 @@ The grant and request formats are versioned and canonicalized before signature
 verification. The verifier rejects altered claims, wrong-owner grants, invalid
 keys, expired grants, malformed identifiers, and stale/future request timestamps.
 
-## Mandatory integration requirements
+## Device lock and backend endpoints
 
-The cryptographic verifier is a security foundation, not a complete deployed
-authorization service. Before enabling owner-only operations, integrate all of
+The Ktor backend now exposes an owner-controlled device allowlist backed by Redis:
+
+- `POST /api/v1/owner/devices/enroll` accepts an owner-signed grant and stores it only after signature, owner ID, expiry, and revocation-time checks.
+- `POST /api/v1/owner/devices/revoke` requires an owner-signed `revoke-device` action and consumes its nonce with Redis `SET NX EX` before revoking the device.
+- `GET /api/v1/owner/devices/{deviceId}/lock` reports locked unless a valid, unexpired grant exists and the device is not revoked.
+
+Configure `OWNER_ENTITY_ID` and `OWNER_PUBLIC_KEY_ED25519` in the backend runtime. The owner private key is never configured on the server. If either trust-anchor setting is absent, enrollment, revocation and lock status fail closed. Re-enrollment after revocation requires a newly issued grant whose issue time is later than the recorded revocation time.
+
+This is the device enrollment/lock registry, not yet universal route enforcement: no proprietary feature routes currently consume this decision as middleware. Existing player lobby routes remain separate and are not locked behind the owner device allowlist.
+
+## Remaining production requirements
+
+The verifier and Redis-backed registry are a security foundation, not a complete
+deployed authorization service. Before enabling owner-only operations, integrate all of
 the following:
 
 - Persist device grants in the backend registry (Redis or a durable database),
