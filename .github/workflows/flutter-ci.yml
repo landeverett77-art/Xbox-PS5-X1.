@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/flutter-xbox-ps5-foundation
+      - feature/psp-platform-integration
   pull_request:
     branches:
       - main
