@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'game_allocation_screen.dart';
+import 'console_platforms_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -160,7 +161,7 @@ class DashboardScreen extends StatelessWidget {
                           color: _purple,
                           icon: Icons.sports_esports,
                           title: 'PlayStation',
-                          subtitle: 'PS3 · PS5',
+                          subtitle: 'PS3 · PS4 · PS5',
                           onTap: () => _openSection(
                             context,
                             title: 'PlayStation',
@@ -175,13 +176,11 @@ class DashboardScreen extends StatelessWidget {
                           color: _green,
                           icon: Icons.gamepad,
                           title: 'Xbox',
-                          subtitle: 'Xbox ecosystem',
-                          onTap: () => _openSection(
-                            context,
-                            title: 'Xbox',
-                            subtitle: 'Xbox ecosystem',
-                            icon: Icons.gamepad,
-                            color: _green,
+                          subtitle: 'Xbox One',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ConsolePlatformsScreen(),
+                            ),
                           ),
                         ),
                         _MetroTile(
