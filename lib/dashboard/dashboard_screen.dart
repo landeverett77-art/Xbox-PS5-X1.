@@ -162,12 +162,10 @@ class DashboardScreen extends StatelessWidget {
                           icon: Icons.sports_esports,
                           title: 'PlayStation',
                           subtitle: 'PS3 · PS4 · PS5',
-                          onTap: () => _openSection(
-                            context,
-                            title: 'PlayStation',
-                            subtitle: 'PS3 · PS5',
-                            icon: Icons.sports_esports,
-                            color: _purple,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ConsolePlatformsScreen(),
+                            ),
                           ),
                         ),
                         _MetroTile(
@@ -175,8 +173,8 @@ class DashboardScreen extends StatelessWidget {
                           height: tileWidth,
                           color: _green,
                           icon: Icons.gamepad,
-                          title: 'Xbox',
-                          subtitle: 'Xbox One',
+                          title: 'Xbox One',
+                          subtitle: 'Jaguar · GCN · ESRAM',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const ConsolePlatformsScreen(),
