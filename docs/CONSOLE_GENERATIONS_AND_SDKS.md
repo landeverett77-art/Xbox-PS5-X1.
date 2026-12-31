@@ -55,6 +55,15 @@ These integrations are companion/reference modules. They do not change the first
 - The upstream DLL-injection workflow may conflict with anti-cheat and lead to enforcement action. Avoid protected online games.
 - This Android app only records the target hardware and links to guidance; it does not install drivers, modify games, inject DLLs or tune the handheld. Do not bundle upstream binaries. Review each third-party component license before redistribution.
 
+### ROG Xbox Ally Steam Input theme
+
+- Upstream: [wartorias/rog-xbox-ally-steam-input](https://github.com/wartorias/rog-xbox-ally-steam-input), a CSS Loader theme for Steam UI presentation.
+- Specifically targets the standard ROG Xbox Ally RC73YA. The maintainer documents testing on Bazzite Deck 45.20261221, InputPlumber 0.86.1, OpenGamepadUI 0.46.1, with the virtual target set to `deck-uhid` and a Bluetooth DualSense.
+- Changes Steam's layout-editor device illustration, the rear-button visual slots (M2/M1 in place of the four Steam Deck paddle slots), and navigation prompt glyph presentation so PlayStation prompts can remain visible when using a DualSense.
+- This is CSS/UI theming only. It does not set InputPlumber emulation, remap physical buttons, change game-level prompts, restore HHD, or change hardware shortcuts. Steam must already identify the integrated controller as ROG Xbox Ally for the theme selector to apply.
+- Documented install requires Decky Loader and CSS Loader on the Bazzite setup; disable overlapping Handheld Controller Glyphs theme rules. Do not represent this as a Windows controller driver or a fix for hardware input.
+- The repository states it adapts Handheld Controller Glyphs v2.1 by victor-borges under MIT. Preserve original attribution/license notices for reused assets or code. Validate current Steam CSS selectors after Steam updates.
+
 ### Ally-Fix — SteamOS handheld fixes reference
 
 - Upstream: [lonsdaleite/Ally-Fix](https://github.com/lonsdaleite/Ally-Fix), a Decky Loader plugin for the ROG Xbox Ally X on SteamOS.
