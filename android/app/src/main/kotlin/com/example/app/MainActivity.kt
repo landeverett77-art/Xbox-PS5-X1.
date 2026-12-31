@@ -7,14 +7,15 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.EventSink
 import io.flutter.plugin.common.EventChannel.StreamHandler
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.example.app/engine_platform"
     private val engineBridge = EngineBridge()
+    private val pspadMapper = PspadControllerMapper()
     private var controllerEventSink: EventSink? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -49,11 +50,11 @@ class MainActivity : FlutterActivity() {
                     }
                     "getPspadConfig" -> {
                         val prefs = getSharedPreferences("pspad_local_config", MODE_PRIVATE)
+                        val deadzone = prefs.getInt("deadzone", 12)
+                        val invertLy = prefs.getInt("invert_ly", 1)
+                        pspadMapper.updateConfig(deadzone, invertLy == 1)
                         result.success(
-                            mapOf(
-                                "deadzone" to prefs.getInt("deadzone", 12),
-                                "invert_ly" to prefs.getInt("invert_ly", 1)
-                            )
+                            mapOf("deadzone" to deadzone, "invert_ly" to invertLy)
                         )
                     }
                     "savePspadConfig" -> {
@@ -75,13 +76,36 @@ class MainActivity : FlutterActivity() {
                                 .putInt("deadzone", deadzone)
                                 .putInt("invert_ly", invertLy)
                                 .commit()
-                            if (saved) result.success(null)
-                            else result.error(
-                                "PSPAD_CONFIG_SAVE_FAILED",
-                                "Android could not persist PSPad settings",
-                                null
+                            if (saved) {
+                                pspadMapper.updateConfig(deadzone, invertLy == 1)
+                                result.success(null)
+                            } else {
+                                result.error(
+                                    "PSPAD_CONFIG_SAVE_FAILED",
+                                    "Android could not persist PSPad settings",
+                                    null
+                                )
+                            }
+                        }
+                    }
+                    "listPspadControllers" -> {
+                        val controllers = InputDevice.getDeviceIds().mapNotNull { id ->
+                            val device = InputDevice.getDevice(id) ?: return@mapNotNull null
+                            val source = device.sources
+                            val gamepad = source and InputDevice.SOURCE_GAMEPAD ==
+                                InputDevice.SOURCE_GAMEPAD
+                            val joystick = source and InputDevice.SOURCE_JOYSTICK ==
+                                InputDevice.SOURCE_JOYSTICK
+                            if (!gamepad && !joystick) return@mapNotNull null
+                            mapOf(
+                                "deviceId" to device.id,
+                                "name" to device.name,
+                                "vendorId" to device.vendorId,
+                                "productId" to device.productId,
+                                "sources" to source
                             )
                         }
+                        result.success(controllers)
                     }
                     "openPlayStationSignIn" -> {
                         try {
@@ -104,19 +128,11 @@ class MainActivity : FlutterActivity() {
         val source = event.source
         val isController =
             source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD ||
-            source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
-        if (isController && event.action == KeyEvent.ACTION_DOWN) {
-            controllerEventSink?.success(
-                mapOf(
-                    "type" to "button",
-                    "deviceId" to event.deviceId,
-                    "deviceName" to event.device?.name.orEmpty(),
-                    "keyCode" to event.keyCode,
-                    "keyName" to KeyEvent.keyCodeToString(event.keyCode),
-                    "pressed" to true,
-                    "repeat" to event.repeatCount
-                )
-            )
+                source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
+        if (isController &&
+            (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP)
+        ) {
+            pspadMapper.onKeyEvent(event)?.let { controllerEventSink?.success(it) }
         }
         return super.dispatchKeyEvent(event)
     }
@@ -125,24 +141,9 @@ class MainActivity : FlutterActivity() {
         val source = event.source
         val isController =
             source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK ||
-            source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+                source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
         if (isController && event.action == MotionEvent.ACTION_MOVE) {
-            val device = event.device
-            controllerEventSink?.success(
-                mapOf(
-                    "type" to "axes",
-                    "deviceId" to event.deviceId,
-                    "deviceName" to device?.name.orEmpty(),
-                    "x" to event.getAxisValue(MotionEvent.AXIS_X),
-                    "y" to event.getAxisValue(MotionEvent.AXIS_Y),
-                    "z" to event.getAxisValue(MotionEvent.AXIS_Z),
-                    "rz" to event.getAxisValue(MotionEvent.AXIS_RZ),
-                    "hatX" to event.getAxisValue(MotionEvent.AXIS_HAT_X),
-                    "hatY" to event.getAxisValue(MotionEvent.AXIS_HAT_Y),
-                    "leftTrigger" to event.getAxisValue(MotionEvent.AXIS_LTRIGGER),
-                    "rightTrigger" to event.getAxisValue(MotionEvent.AXIS_RTRIGGER)
-                )
-            )
+            pspadMapper.onMotionEvent(event)?.let { controllerEventSink?.success(it) }
         }
         return super.dispatchGenericMotionEvent(event)
     }
