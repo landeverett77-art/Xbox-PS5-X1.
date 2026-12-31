@@ -1,5 +1,6 @@
 package com.example.crossplay
 
+import kotlinx.serialization.Serializable
 import java.nio.charset.StandardCharsets
 import java.security.KeyFactory
 import java.security.MessageDigest
@@ -16,6 +17,7 @@ object OwnerDeviceSecurity {
     const val MAX_CLOCK_SKEW_SECONDS = 300L
     const val MAX_GRANT_LIFETIME_SECONDS = 31_536_000L
 
+    @Serializable
     data class DeviceGrant(
         val ownerEntityId: String,
         val deviceId: String,
