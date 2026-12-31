@@ -36,6 +36,13 @@ void main() {
       );
     });
 
+    test('supports a GeForce NOW session provider', () {
+      final coordinator = CloudGamingSessionCoordinator();
+      final snapshot = coordinator.begin(CloudGamingProvider.geForceNow);
+      expect(snapshot.provider, CloudGamingProvider.geForceNow);
+      expect(snapshot.phase, CloudGamingPhase.preparing);
+    });
+
     test('supports reconnecting and returning to streaming', () {
       final coordinator = CloudGamingSessionCoordinator();
       coordinator.begin(CloudGamingProvider.xboxRemotePlay);
