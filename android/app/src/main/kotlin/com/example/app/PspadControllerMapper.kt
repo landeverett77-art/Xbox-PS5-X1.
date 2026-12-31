@@ -18,6 +18,12 @@ internal class PspadControllerMapper(
     private var deadzone = deadzonePercent.coerceIn(0, 64) / 100f
     private var invertLy = invertLeftY
     private var buttons = 0
+    private var leftX = 0f
+    private var leftY = 0f
+    private var rightX = 0f
+    private var rightY = 0f
+    private var leftTrigger = 0f
+    private var rightTrigger = 0f
 
     @Synchronized
     fun updateConfig(deadzonePercent: Int, invertLeftY: Boolean) {
@@ -34,8 +40,6 @@ internal class PspadControllerMapper(
             else -> return null
         }
         return state(
-            leftX = 0f, leftY = 0f, rightX = 0f, rightY = 0f,
-            leftTrigger = 0f, rightTrigger = 0f,
             eventType = "button",
             deviceId = event.deviceId,
             deviceName = event.device?.name.orEmpty(),
@@ -54,13 +58,13 @@ internal class PspadControllerMapper(
             val selected = if (supported || fallback == null) primary else fallback
             return event.getAxisValue(selected).coerceIn(-1f, 1f)
         }
+        leftX = axis(MotionEvent.AXIS_X)
+        leftY = axis(MotionEvent.AXIS_Y)
+        rightX = axis(MotionEvent.AXIS_Z, MotionEvent.AXIS_RX)
+        rightY = axis(MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY)
+        leftTrigger = trigger(event, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE)
+        rightTrigger = trigger(event, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS)
         return state(
-            leftX = axis(MotionEvent.AXIS_X),
-            leftY = axis(MotionEvent.AXIS_Y),
-            rightX = axis(MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
-            rightY = axis(MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
-            leftTrigger = trigger(event, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE),
-            rightTrigger = trigger(event, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS),
             eventType = "axes",
             deviceId = event.deviceId,
             deviceName = device?.name.orEmpty()
@@ -74,12 +78,6 @@ internal class PspadControllerMapper(
     }
 
     private fun state(
-        leftX: Float,
-        leftY: Float,
-        rightX: Float,
-        rightY: Float,
-        leftTrigger: Float,
-        rightTrigger: Float,
         eventType: String,
         deviceId: Int,
         deviceName: String,
