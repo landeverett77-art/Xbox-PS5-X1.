@@ -6,6 +6,7 @@
 enum CloudGamingProvider {
   xboxCloudGaming,
   xboxRemotePlay,
+  geForceNow,
 }
 
 enum CloudGamingPhase {
