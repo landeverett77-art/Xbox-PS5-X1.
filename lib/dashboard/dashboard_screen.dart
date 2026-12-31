@@ -268,35 +268,87 @@ class _MetroTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleStyle = TextStyle(
+      color: Colors.white,
+      fontSize: featured ? 23 : 17,
+      height: 1.12,
+      fontWeight: FontWeight.w600,
+      letterSpacing: .1,
+      shadows: const [
+        Shadow(color: Color(0x66000000), blurRadius: 4, offset: Offset(0, 1)),
+      ],
+    );
+    final subtitleStyle = TextStyle(
+      color: Colors.white,
+      fontSize: featured ? 14 : 12,
+      height: 1.2,
+      fontWeight: FontWeight.w400,
+      shadows: const [
+        Shadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1)),
+      ],
+    );
+
     return SizedBox(
       width: width,
       height: height,
-      child: Material(
-        color: color,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.all(featured ? 20 : 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: Colors.white, size: featured ? 42 : 30),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white,
-                        fontSize: featured ? 21 : 15,
-                        fontWeight: FontWeight.w400)),
-                    const SizedBox(height: 3),
-                    Text(subtitle, maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white.withValues(alpha: .78),
-                        fontSize: featured ? 12 : 10)),
-                  ],
-                ),
-              ],
+      child: Semantics(
+        button: true,
+        label: '$title. $subtitle',
+        child: Material(
+          color: color,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                featured ? 20 : 16,
+                featured ? 18 : 14,
+                featured ? 20 : 16,
+                featured ? 18 : 14,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(icon, color: Colors.white,
+                        size: featured ? 44 : 32),
+                      const Spacer(),
+                      Icon(Icons.open_in_new,
+                        color: Colors.white.withValues(alpha: .72),
+                        size: 15),
+                    ],
+                  ),
+                  const Spacer(),
+                  // Every tile reserves the same label area and shares the
+                  // same left edge, so the panels read as aligned navigation tabs.
+                  SizedBox(
+                    height: featured ? 66 : 58,
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.left,
+                          style: titleStyle,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.left,
+                          style: subtitleStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
