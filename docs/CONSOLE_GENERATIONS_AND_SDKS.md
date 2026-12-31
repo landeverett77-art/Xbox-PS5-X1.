@@ -85,3 +85,12 @@ These integrations are companion/reference modules. They do not change the first
 ### Application implementation status
 
 The dashboard exposes informational reference screens for both projects. The screens do not download, install, detect devices, invoke upstream runtimes, or claim compatibility testing. A future native companion workflow must be designed and tested on its actual supported Linux handheld or PS5 homebrew environment; it must not be represented as running inside Android.
+
+
+### ROG Xbox Ally controller experience
+
+- The dashboard's Ally Controller screen is a reference checklist for the standard RC73YA, not a hardware detection or configuration utility.
+- It separates built-in controller identity, the two rear macro buttons (M1/M2), DualSense prompt glyph behavior, and OS-specific support boundaries.
+- The wartorias/rog-xbox-ally-steam-input theme changes Steam UI presentation on its documented Bazzite setup. It does not map physical buttons or set game-level prompts.
+- Do not install the Bazzite/SteamOS theme workflow or Ally-Fix plugin on the stock Windows 11 installation. Keep Windows and Linux guidance explicitly separated.
+- The checklist recommends reversible, one-change-at-a-time configuration and does not claim that any controller is currently connected.
