@@ -48,5 +48,6 @@ if(XBOX_CORE_BUILD_TESTS AND NOT ANDROID)
 
   add_executable(engine_runtime_test native/tests/engine_runtime_test.cpp)
   target_link_libraries(engine_runtime_test PRIVATE engine engine_runtime)
+  target_compile_definitions(engine_runtime_test PRIVATE ENGINE_USE_SHARED)
   add_test(NAME engine_runtime_test COMMAND engine_runtime_test)
 endif()
