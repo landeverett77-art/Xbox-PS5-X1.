@@ -17,8 +17,10 @@ import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import io.lettuce.core.RedisClient
+import io.lettuce.core.SetArgs
 import io.lettuce.core.pubsub.RedisPubSubAdapter
 import java.time.Duration
 import kotlinx.coroutines.channels.Channel
@@ -29,6 +31,8 @@ import kotlinx.coroutines.launch
 @Serializable data class LobbyEvent(val type: String, val lobbyId: String, val playerId: String, val platform: String? = null, val members: List<LobbyMember>? = null)
 @Serializable data class LobbyMember(val playerId: String, val platform: String)
 @Serializable data class JoinResponse(val lobbyId: String, val playerId: String, val status: String)
+@Serializable data class DeviceLockStatus(val deviceId: String, val locked: Boolean, val reason: String)
+@Serializable data class DeviceRevokeRequest(val action: String, val deviceId: String, val timestampEpochSeconds: Long, val nonce: String, val signatureBase64: String)
 
 private val codec = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 private val platforms = setOf("android", "xbox", "ps5")
@@ -38,6 +42,8 @@ fun main() {
     val secret = System.getenv("JWT_HS256_SECRET") ?: error("JWT_HS256_SECRET is required")
     require(secret.length >= 32) { "JWT_HS256_SECRET must be at least 32 characters" }
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
+    val ownerEntityId = System.getenv("OWNER_ENTITY_ID")
+    val ownerPublicKey = System.getenv("OWNER_PUBLIC_KEY_ED25519")
     val redis = RedisClient.create(redisUrl)
     val redisConnection = redis.connect()
     redisConnection.setTimeout(Duration.ofSeconds(3))
@@ -48,6 +54,45 @@ fun main() {
         install(WebSockets) { pingPeriod = Duration.ofSeconds(20); timeout = Duration.ofSeconds(30); maxFrameSize = 16 * 1024L }
         routing {
             get("/health/live") { call.respond(mapOf("status" to "ok")) }
+            // Owner allowlist: no configured trust anchor means all device-admin operations fail closed.
+            post("/api/v1/owner/devices/enroll") {
+                if (ownerEntityId.isNullOrBlank() || ownerPublicKey.isNullOrBlank()) { call.respond(HttpStatusCode.ServiceUnavailable, ApiError("owner_trust_anchor_unconfigured")); return@post }
+                val grant = try { call.receive<OwnerDeviceSecurity.DeviceGrant>() } catch (_: Exception) { call.respond(HttpStatusCode.BadRequest, ApiError("invalid_grant")); return@post }
+                val now = java.time.Instant.now().epochSecond
+                if (!OwnerDeviceSecurity.verifyOwnerGrant(ownerEntityId, ownerPublicKey, grant, now)) { call.respond(HttpStatusCode.Forbidden, ApiError("invalid_owner_grant")); return@post }
+                val commands = redisConnection.sync()
+                val revokedAt = commands.get("owner:device:${grant.deviceId}:revoked_at")?.toLongOrNull()
+                if (revokedAt != null && grant.issuedAtEpochSeconds <= revokedAt) { call.respond(HttpStatusCode.Forbidden, ApiError("grant_predates_revocation")); return@post }
+                commands.set("owner:device:${grant.deviceId}:grant", codec.encodeToString(grant))
+                commands.del("owner:device:${grant.deviceId}:revoked_at")
+                call.respond(mapOf("status" to "enrolled", "deviceId" to grant.deviceId, "keyFingerprint" to OwnerDeviceSecurity.publicKeyFingerprint(grant.devicePublicKeyBase64)))
+            }
+            post("/api/v1/owner/devices/revoke") {
+                if (ownerEntityId.isNullOrBlank() || ownerPublicKey.isNullOrBlank()) { call.respond(HttpStatusCode.ServiceUnavailable, ApiError("owner_trust_anchor_unconfigured")); return@post }
+                val request = try { call.receive<DeviceRevokeRequest>() } catch (_: Exception) { call.respond(HttpStatusCode.BadRequest, ApiError("invalid_revoke_request")); return@post }
+                val action = OwnerDeviceSecurity.OwnerAction(request.action, request.deviceId, request.timestampEpochSeconds, request.nonce, request.signatureBase64)
+                val now = java.time.Instant.now().epochSecond
+                if (!OwnerDeviceSecurity.verifyOwnerAction(ownerPublicKey, action, now)) { call.respond(HttpStatusCode.Forbidden, ApiError("invalid_owner_signature")); return@post }
+                val commands = redisConnection.sync()
+                val accepted = commands.set("owner:action:nonce:${request.nonce}", "1", SetArgs.Builder.nx().ex(600))
+                if (accepted != "OK") { call.respond(HttpStatusCode.Conflict, ApiError("replayed_owner_action")); return@post }
+                commands.set("owner:device:${request.deviceId}:revoked_at", now.toString())
+                commands.del("owner:device:${request.deviceId}:grant")
+                call.respond(mapOf("status" to "revoked", "deviceId" to request.deviceId))
+            }
+            get("/api/v1/owner/devices/{deviceId}/lock") {
+                val deviceId = call.parameters["deviceId"]?.takeIf { it.matches(Regex("[A-Za-z0-9._:-]{1,128}")) }
+                if (deviceId == null) { call.respond(HttpStatusCode.BadRequest, ApiError("invalid_device_id")); return@get }
+                if (ownerEntityId.isNullOrBlank() || ownerPublicKey.isNullOrBlank()) { call.respond(HttpStatusCode.ServiceUnavailable, ApiError("owner_trust_anchor_unconfigured")); return@get }
+                val commands = redisConnection.sync()
+                val raw = commands.get("owner:device:$deviceId:grant")
+                val grant = raw?.let { runCatching { codec.decodeFromString<OwnerDeviceSecurity.DeviceGrant>(it) }.getOrNull() }
+                val revoked = commands.get("owner:device:$deviceId:revoked_at") != null
+                val valid = !revoked && grant != null && grant.deviceId == deviceId && OwnerDeviceSecurity.verifyOwnerGrant(ownerEntityId, ownerPublicKey, grant, java.time.Instant.now().epochSecond)
+                val reason = when { revoked -> "revoked"; grant == null -> "not_enrolled"; !valid -> "invalid_or_expired_grant"; else -> "authorized" }
+                call.respond(DeviceLockStatus(deviceId, locked = !valid, reason = reason))
+            }
+
             get("/health/ready") {
                 try { redisConnection.sync().ping(); call.respond(mapOf("status" to "ready")) }
                 catch (_: Exception) { call.respond(HttpStatusCode.ServiceUnavailable, ApiError("redis_unavailable")) }
