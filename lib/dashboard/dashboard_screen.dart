@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'game_allocation_screen.dart';
 import 'console_platforms_screen.dart';
+import 'playstation_experience_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -164,7 +165,7 @@ class DashboardScreen extends StatelessWidget {
                           subtitle: 'PS3 · PS4 · PS5',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => const ConsolePlatformsScreen(),
+                              builder: (_) => const PlayStationExperienceScreen(),
                             ),
                           ),
                         ),
