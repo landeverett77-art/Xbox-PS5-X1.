@@ -58,8 +58,8 @@ void psp_keymap_init_defaults(PadKeymapConfig *cfg) {
     cfg->shifted[4].type = ACT_X360_BTN; cfg->shifted[4].param = X360_START;
     cfg->shifted[5].type = ACT_X360_BTN; cfg->shifted[5].param = X360_GUIDE;
     cfg->shifted[6].type = ACT_X360_BTN; cfg->shifted[6].param = X360_A;
-    cfg->shifted[7].type = ACT_X360_BTN; cfg->shifted[7].param = X360_B;
-    cfg->shifted[8].type = ACT_X360_BTN; cfg->shifted[8].param = X360_X;
+    cfg->shifted[7].type = ACT_X360_BTN; cfg->shifted[7].param = X360_RB;
+    cfg->shifted[8].type = ACT_X360_BTN; cfg->shifted[8].param = X360_LB;
     cfg->shifted[9].type = ACT_X360_BTN; cfg->shifted[9].param = X360_Y;
     cfg->shifted[10].type = ACT_X360_BTN; cfg->shifted[10].param = X360_LS;
     cfg->shifted[11].type = ACT_X360_BTN; cfg->shifted[11].param = X360_RS;
