@@ -1,3 +1,5 @@
+import 'library_models.dart';
+
 /// Minimal, defensive parser for Steam's text KeyValues/VDF format.
 /// It intentionally reads configuration only; it never writes Steam files.
 class SteamVdfParser {
@@ -61,6 +63,24 @@ class SteamVdfParser {
       ));
     }
     return List<SteamLibraryLocation>.unmodifiable(libraries);
+  }
+
+
+  static SteamInstalledApp? parseAppManifest(String source) {
+    final root = parse(source);
+    final app = _asMap(root['AppState']);
+    if (app == null) return null;
+    final appId = int.tryParse('${app['appid'] ?? ''}');
+    final name = app['name'];
+    final installDir = app['installdir'];
+    if (appId == null || name is! String || name.trim().isEmpty) return null;
+    return SteamInstalledApp(
+      appId: appId,
+      name: name,
+      installDirectory: installDir is String ? installDir : '',
+      buildId: app['buildid'] is String ? app['buildid'] as String : null,
+      sizeOnDisk: int.tryParse('${app['SizeOnDisk'] ?? ''}'),
+    );
   }
 
   static Map<String, Object?>? _asMap(Object? value) =>
