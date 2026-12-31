@@ -33,7 +33,7 @@ void deliver_event(EngineHandle* handle, int32_t code, const std::string& messag
     ++handle->callbacks_in_flight;
   }
 
-  const auto payload = std::unique_ptr<char[]>(new (std::nothrow) char[message.size() + 1]);
+  auto payload = std::unique_ptr<char[]>(new (std::nothrow) char[message.size() + 1]);
   if (payload) {
     std::memcpy(payload.get(), message.c_str(), message.size() + 1);
     callback(code, payload.get(), user_data);
