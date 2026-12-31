@@ -55,7 +55,7 @@ class _GameAllocationScreenState extends State<GameAllocationScreen> {
                   max: 90,
                   color: const Color(0xFF168B48),
                   onChanged: (value) => setState(() {
-                    _gameStorage = value.clamp(40, 100 - _reserve - 5);
+                    _gameStorage = value.clamp(40, 100 - _reserve - 5).toDouble();
                   }),
                 ),
                 _PercentSlider(
@@ -65,7 +65,7 @@ class _GameAllocationScreenState extends State<GameAllocationScreen> {
                   max: 30,
                   color: const Color(0xFF0878D1),
                   onChanged: (value) => setState(() {
-                    _reserve = value.clamp(5, 95 - _gameStorage);
+                    _reserve = value.clamp(5, 95 - _gameStorage).toDouble();
                   }),
                 ),
                 _AllocationBar(
@@ -200,7 +200,7 @@ class _PercentSlider extends StatelessWidget {
       Text('${value.round()}%', style: const TextStyle(color: Colors.white,
         fontWeight: FontWeight.bold, fontFeatures: [])),
     ]),
-    Slider(value: value.clamp(min, max), min: min, max: max,
+    Slider(value: value.clamp(min, max).toDouble(), min: min, max: max,
       activeColor: color, onChanged: onChanged),
   ]);
 }
@@ -215,7 +215,7 @@ class _AllocationBar extends StatelessWidget {
     child: SizedBox(height: 16, child: Row(children: [
       Expanded(flex: game.round(), child: Container(color: const Color(0xFF168B48))),
       Expanded(flex: reserve.round(), child: Container(color: const Color(0xFF0878D1))),
-      Expanded(flex: capture.round().clamp(1, 100), child: Container(color: const Color(0xFFE87518))),
+      Expanded(flex: capture.round().clamp(1, 100).toInt(), child: Container(color: const Color(0xFFE87518))),
     ])),
   );
 }
