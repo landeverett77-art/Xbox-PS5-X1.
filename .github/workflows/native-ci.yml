@@ -44,7 +44,7 @@ jobs:
 
       - name: Install Windows C++ and Java runtimes
         if: runner.os == 'Windows'
-        working-directory: D:\\a
+        working-directory: D:\a
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -63,17 +63,17 @@ jobs:
             throw "Microsoft OpenJDK 21 installation failed (exit $LASTEXITCODE)."
           }
 
-          $jdk = Get-ChildItem -Path "$env:ProgramFiles\\Microsoft" -Directory -Filter "jdk-21*" -ErrorAction SilentlyContinue |
+          $jdk = Get-ChildItem -Path "$env:ProgramFiles\Microsoft" -Directory -Filter "jdk-21*" -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending |
             Select-Object -First 1
 
-          if (-not $jdk -or -not (Test-Path (Join-Path $jdk.FullName "bin\\java.exe"))) {
+          if (-not $jdk -or -not (Test-Path (Join-Path $jdk.FullName "bin\java.exe"))) {
             throw "Microsoft OpenJDK 21 was installed but its java.exe could not be located."
           }
 
           "JAVA_HOME=$($jdk.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "$($jdk.FullName)\\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          & (Join-Path $jdk.FullName "bin\\java.exe") -version
+          "$($jdk.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $jdk.FullName "bin\java.exe") -version
           if ($LASTEXITCODE -ne 0) {
             throw "OpenJDK 21 runtime verification failed."
           }
