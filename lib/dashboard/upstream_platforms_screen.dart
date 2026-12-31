@@ -22,6 +22,16 @@ class Fsr4LinuxHandheldScreen extends StatelessWidget {
             ],
           ),
           _ReferenceSection(
+            title: 'Steam Input · Ally controller theme',
+            bullets: [
+              'The linked ROG Xbox Ally Steam Input project is a CSS Loader theme tested on the standard ROG Xbox Ally RC73YA with Bazzite Deck 45, InputPlumber 0.86.1, OpenGamepadUI 0.46.1 and a Bluetooth DualSense.',
+              'It changes Steam UI presentation: shows an Ally controller diagram in the layout editor, maps the two rear-button visuals to M2/M1 instead of four Steam Deck paddle slots, and lets PlayStation prompts remain visible when navigating with a DualSense.',
+              'It does not configure controller emulation, remap physical buttons, restore HHD, change physical shortcuts or modify in-game prompts. Steam must identify the built-in controller as ROG Xbox Ally for the theme selector to match.',
+              'Requires Decky Loader and CSS Loader on the documented Bazzite setup. The project says to disable overlapping Handheld Controller Glyphs theme rules while keeping the package installed if desired.',
+              'Upstream theme is based on Handheld Controller Glyphs v2.1 by victor-borges under MIT; preserve attribution and license notices for any asset/code reuse. This is a SteamOS/Bazzite reference, not a Windows driver or controller utility.',
+            ],
+          ),
+          _ReferenceSection(
             title: 'FSR 4.1.2 support',
             bullets: [
               'AMD GPUOpen lists Ryzen Z2 A among processors supported by the lightweight INT8 model for FSR Upscaling 4.1.2.',
