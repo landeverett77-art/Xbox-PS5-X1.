@@ -81,7 +81,7 @@ fun main() {
                         if (channel == "lobby:$lobbyId:events") runCatching { outbound.send(Frame.Text(message)) }
                     }
                 }
-                pubsub.addListener(listener)
+                pubsubConnection.addListener(listener)
                 pubsub.subscribe("lobby:$lobbyId:events")
                 try {
                     for (frame in incoming) {
@@ -90,7 +90,7 @@ fun main() {
                     }
                 } finally {
                     pubsub.unsubscribe("lobby:$lobbyId:events")
-                    pubsub.removeListener(listener)
+                    pubsubConnection.removeListener(listener)
                     pubsubConnection.close()
                 }
             }
