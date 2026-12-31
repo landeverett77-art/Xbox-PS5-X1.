@@ -45,6 +45,9 @@ uOFW describes itself as an incomplete reverse-engineering effort and its genera
 
 The `platform/psp/` directory contains a minimal user-mode EBOOT target with controller polling. The root CMake build remains PSP-SDK-independent. Graphics, storage, networking and audio adapters will be added as separate modules after their SDK contracts are checked.
 
+
+| [PSP-Bootloader](https://github.com/LorianColtof/PSP-Bootloader) | Archived (2022), GPL-3.0 PSP homebrew boot menu for selecting and loading kernel images; configuration-driven entries and optional UART3 support | Historical architecture reference only. Do not add kernel-image booting, kernel modules, or boot-chain execution to the user-mode dashboard. No source reuse without GPL-3.0 compliance review. |
+
 ## IPL / boot-chain research boundary
 
 The PSP_IPL_SDK is not interchangeable with PSPSDK. Its own README identifies it as an SDK for PSP IPL code, and its tree contains IPL-specific startup objects, linker scripts, cache code, NAND and Memory Stick routines, Syscon/Sysreg components, and boot-loader examples.
