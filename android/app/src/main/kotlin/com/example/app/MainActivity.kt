@@ -31,7 +31,7 @@ class MainActivity : FlutterActivity() {
                         try {
                             val signInIntent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://www.playstation.com/en-ca/")
+                                Uri.parse("https://id.sonyentertainmentnetwork.com/id/management_ca/")
                             )
                             startActivity(signInIntent)
                             result.success(null)
