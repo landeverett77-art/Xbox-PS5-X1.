@@ -44,15 +44,16 @@ The current application profiles and selector are informational UI and native me
 
 These integrations are companion/reference modules. They do not change the first-class console profiles above and do not imply a live device connection.
 
-### FSR4 Linux Handheld
+### Xbox Ally FSR Upscaling and Linux handheld reference
 
-- Upstream: [aby11364/fsr4-linux-handheld](https://github.com/aby11364/fsr4-linux-handheld), release v1.0.0.
-- Purpose: installer workflow for AMD FSR 4.1.2 INT8 Lite on supported AMD Linux gaming handhelds, using OptiScaler and Proton.
-- Upstream-tested configuration: ROG Xbox Ally X, Bazzite 44 and GE-Proton 11. The project describes other RDNA 3 / 3.5 devices and Linux distributions as less thoroughly validated.
-- Prerequisites described upstream include AMD graphics, Mesa RADV, Proton 11+, Steam and a compatible game's upscaling option.
-- This is not an Android feature, an Xbox console feature, or a generic emulator enhancement. Do not install its Linux scripts or bundle its binaries in this Android application.
-- Upstream warns that its DLL-injection approach can conflict with anti-cheat and lead to enforcement action. Do not recommend use in protected online games.
-- The upstream repository's MIT license covers its installer scripts; bundled third-party components retain their own licenses.
+- Target handheld: standard **ROG Xbox Ally (2025), model RC73YA**, not the Xbox Ally X.
+- ASUS lists the standard model with AMD Ryzen Z2 A, integrated Radeon graphics, Windows 11 Home, 16GB LPDDR5-6400 and a 512GB PCIe 4.0 M.2 2280 SSD. See [ASUS Canada specifications](https://rog.asus.com/ca-en/gaming-handhelds/rog-ally/rog-xbox-ally-2025/spec/).
+- AMD identifies Ryzen Z2 A as an RDNA 2 APU and lists the Z2 A among processors supported by the lightweight INT8 model for AMD FSR Upscaling 4.1.2. See [AMD FSR technology requirements](https://www.amd.com/en/products/graphics/technologies/fidelityfx/super-resolution.html) and [AMD Ryzen Z-series specifications](https://www.amd.com/en/products/processors/handhelds/ryzen-z-series.html).
+- For the stock Windows 11 handheld, prefer the supported AMD driver/software and game-integration path. Do not imply FSR is a universal system-wide switch; game support and performance vary.
+- Related upstream: [aby11364/fsr4-linux-handheld](https://github.com/aby11364/fsr4-linux-handheld), release v1.0.0. It is a Linux OptiScaler/Proton installer, not a Windows installer. Its documented test configuration is the **ROG Xbox Ally X** with Bazzite 44 and GE-Proton 11. That does not establish support for the standard RC73YA model or its stock Windows installation.
+- If the standard Ally is later configured with Linux, validate the exact model, distribution, drivers and game workflow before marking the Linux script supported. Never run its Linux scripts on Windows.
+- The upstream DLL-injection workflow may conflict with anti-cheat and lead to enforcement action. Avoid protected online games.
+- This Android app only records the target hardware and links to guidance; it does not install drivers, modify games, inject DLLs or tune the handheld. Do not bundle upstream binaries. Review each third-party component license before redistribution.
 
 ### TrinityXSX
 
