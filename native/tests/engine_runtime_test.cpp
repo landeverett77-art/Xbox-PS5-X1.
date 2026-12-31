@@ -60,14 +60,14 @@ int main() {
   CallbackState state;
   state.handle = engine;
   engine_set_event_callback(engine, on_engine_event, &state);
-  assert(engine_post_event(engine, 42, "{\\"status\\":\\"ready\\"}") == 1);
+  assert(engine_post_event(engine, 42, "ready") == 1);
   {
     std::unique_lock<std::mutex> lock(state.mutex);
     const bool delivered = state.ready.wait_for(
         lock, std::chrono::seconds(2), [&state] { return state.received; });
     assert(delivered);
     assert(state.code == 42);
-    assert(state.payload == "{\\"status\\":\\"ready\\"}");
+    assert(state.payload == "ready");
   }
   engine_set_event_callback(engine, nullptr, nullptr);
   assert(engine_post_event(engine, 43, "detached") == 1);
