@@ -1,6 +1,7 @@
 #include "platform_capabilities.h"
 
 #include <array>
+#include <initializer_list>
 
 namespace xbox_core {
 namespace {
