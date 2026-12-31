@@ -53,6 +53,10 @@ fun main() {
         install(CallLogging)
         install(WebSockets) { pingPeriod = Duration.ofSeconds(20); timeout = Duration.ofSeconds(30); maxFrameSize = 16 * 1024L }
         routing {
+            PspPairingRoutes(
+                redis = redisConnection.sync(),
+                publicVerifyUrl = System.getenv("PUBLIC_VERIFY_URL") ?: ""
+            ).register(this)
             get("/health/live") { call.respond(mapOf("status" to "ok")) }
             // Owner allowlist: no configured trust anchor means all device-admin operations fail closed.
             post("/api/v1/owner/devices/enroll") {
