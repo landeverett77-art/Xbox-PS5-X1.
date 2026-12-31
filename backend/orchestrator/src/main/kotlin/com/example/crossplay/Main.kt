@@ -21,6 +21,8 @@ import kotlinx.serialization.json.Json
 import io.lettuce.core.RedisClient
 import io.lettuce.core.pubsub.RedisPubSubAdapter
 import java.time.Duration
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 
 @Serializable data class ApiError(val error: String)
 @Serializable data class JoinRequest(val platform: String)
@@ -43,7 +45,7 @@ fun main() {
     embeddedServer(Netty, port = port) {
         install(ContentNegotiation) { json(codec) }
         install(CallLogging)
-        install(WebSockets) { pingPeriod = Duration.ofSeconds(20); timeout = Duration.ofSeconds(30); maxFrameSize = 16 * 1024 }
+        install(WebSockets) { pingPeriod = Duration.ofSeconds(20); timeout = Duration.ofSeconds(30); maxFrameSize = 16 * 1024L }
         routing {
             get("/health/live") { call.respond(mapOf("status" to "ok")) }
             get("/health/ready") {
@@ -75,20 +77,28 @@ fun main() {
                 if (commands.hexists("lobby:$lobbyId:members", identity.playerId) != 1L) { close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "join_lobby_first")); return@webSocket }
                 val pubsubConnection = redis.connectPubSub()
                 val pubsub = pubsubConnection.sync()
-                val outbound = this
+                val eventQueue = Channel<String>(Channel.BUFFERED)
                 val listener = object : RedisPubSubAdapter<String, String>() {
                     override fun message(channel: String, message: String) {
-                        if (channel == "lobby:$lobbyId:events") runCatching { outbound.send(Frame.Text(message)) }
+                        if (channel == "lobby:$lobbyId:events") eventQueue.trySend(message)
                     }
                 }
                 pubsubConnection.addListener(listener)
                 pubsub.subscribe("lobby:$lobbyId:events")
+                val forwardEvents = launch {
+                    for (message in eventQueue) send(Frame.Text(message))
+                }
                 try {
                     for (frame in incoming) {
                         if (frame is Frame.Close) break
-                        if (frame is Frame.Text && frame.readText().length > 2048) { close(CloseReason(CloseReason.Codes.TOO_BIG, "message_too_large")); break }
+                        if (frame is Frame.Text && frame.readText().length > 2048) {
+                            close(CloseReason(CloseReason.Codes.TOO_BIG, "message_too_large"))
+                            break
+                        }
                     }
                 } finally {
+                    forwardEvents.cancel()
+                    eventQueue.close()
                     pubsub.unsubscribe("lobby:$lobbyId:events")
                     pubsubConnection.removeListener(listener)
                     pubsubConnection.close()
