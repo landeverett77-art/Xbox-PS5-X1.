@@ -5,6 +5,7 @@ import 'playstation_experience_screen.dart';
 import 'pspad_settings_screen.dart';
 import 'original_xbox_screen.dart';
 import 'cloud_gaming_screen.dart';
+import 'upstream_platforms_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -221,6 +222,32 @@ class DashboardScreen extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const OriginalXboxScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
+                          color: const Color(0xFF176B91),
+                          icon: Icons.speed,
+                          title: 'FSR4 Handheld',
+                          subtitle: 'Linux · AMD upscaling reference',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const Fsr4LinuxHandheldScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
+                          color: const Color(0xFF315B9A),
+                          icon: Icons.developer_board,
+                          title: 'TrinityXSX',
+                          subtitle: 'PS5 · GDK compatibility reference',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const TrinityXSXScreen(),
                             ),
                           ),
                         ),
