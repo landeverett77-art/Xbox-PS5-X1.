@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 
+#include "aligned_buffer.h"
 #include "engine_c_api.h"
 #include "engine_scheduler.h"
 #include "resource_pipeline.h"
@@ -45,6 +46,12 @@ int main() {
   assert(completed.load() == 32);
   scheduler.stop();
   assert(!scheduler.submit([] {}));
+
+  xbox_core::AlignedBuffer aligned(257, 64);
+  assert(aligned.data() != nullptr);
+  assert(reinterpret_cast<std::uintptr_t>(aligned.data()) % 64U == 0U);
+  xbox_core::AlignedBuffer moved(std::move(aligned));
+  assert(moved.size() == 257 && !aligned);
 
   xbox_core::DoubleBufferedBytes buffers;
   buffers.publish({1, 2, 3});
