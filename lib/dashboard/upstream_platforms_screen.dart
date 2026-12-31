@@ -240,3 +240,49 @@ class _ReferenceSection {
   final String title;
   final List<String> bullets;
 }
+
+
+/// Controller experience guidance for the standard ROG Xbox Ally.
+/// This is a reference UI: it does not inspect or remap physical hardware.
+class AllyControllerExperienceScreen extends StatelessWidget {
+  const AllyControllerExperienceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _ReferenceScreen(
+        title: 'Ally Controller Experience',
+        subtitle: 'ROG Xbox Ally (2025) · RC73YA',
+        color: Color(0xFF246B64),
+        icon: Icons.gamepad,
+        status: 'CONTROLLER GUIDANCE · NO HARDWARE CHANGES',
+        sections: [
+          _ReferenceSection(title: 'Controller identity', bullets: [
+            'Use the built-in controller as the baseline device. This screen does not perform device discovery or claim that a controller is connected.',
+            'For Steam Input layouts, confirm Steam identifies the integrated controller as ROG Xbox Ally before applying a device-specific layout or theme.',
+            'Keep Bluetooth controller pairing separate from the built-in controller profile so each device can retain its own layout.',
+          ]),
+          _ReferenceSection(title: 'Rear buttons · M1 and M2', bullets: [
+            'The standard Ally has two rear macro buttons, M1 and M2. Treat them as two distinct physical controls when configuring supported software.',
+            'The Steam Input theme changes the layout-editor illustration to show M1/M2. It does not assign actions to either button or change physical shortcuts.',
+            'Review each game profile after changing a rear-button assignment; avoid duplicate actions that could trigger unintended inputs.',
+          ]),
+          _ReferenceSection(title: 'DualSense glyph preference', bullets: [
+            'A paired DualSense can use PlayStation-style prompt glyphs in software that supports them. Prompt appearance is controlled by the game or input layer, not by this reference screen.',
+            'The upstream Ally CSS theme can keep PlayStation navigation glyphs visible in Steam UI on its documented Bazzite setup. It does not force PlayStation prompts inside games.',
+            'If prompts do not match the controller, check the game input setting and Steam Input configuration independently.',
+          ]),
+          _ReferenceSection(title: 'Operating-system boundary', bullets: [
+            'Windows 11 is the standard RC73YA target. The linked wartorias theme and Ally-Fix projects document SteamOS/Bazzite workflows and are not Windows drivers.',
+            'Do not install Decky Loader plugins, Linux scripts, sysfs changes or HID-BPF components into the Windows installation.',
+            'No controller remapping, firmware update, driver installation or privileged operation is performed by this app.',
+          ]),
+          _ReferenceSection(title: 'Safe setup checklist', bullets: [
+            'Record the current controller layout before making changes.',
+            'Change one mapping at a time and test it in a non-competitive/offline context.',
+            'Keep a known-good default layout so changes can be reverted quickly.',
+            'Recheck layouts after Steam or controller firmware updates because device identifiers and UI selectors can change.',
+          ]),
+        ],
+        sourceUrl: 'https://github.com/wartorias/rog-xbox-ally-steam-input',
+        sourceLabel: 'ROG Xbox Ally Steam Input theme · upstream reference',
+      );
+}
