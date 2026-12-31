@@ -89,22 +89,25 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "listPspadControllers" -> {
-                        val controllers = InputDevice.getDeviceIds().mapNotNull { id ->
-                            val device = InputDevice.getDevice(id) ?: return@mapNotNull null
-                            val source = device.sources
-                            val gamepad = source and InputDevice.SOURCE_GAMEPAD ==
-                                InputDevice.SOURCE_GAMEPAD
-                            val joystick = source and InputDevice.SOURCE_JOYSTICK ==
-                                InputDevice.SOURCE_JOYSTICK
-                            if (!gamepad && !joystick) return@mapNotNull null
-                            mapOf(
-                                "deviceId" to device.id,
-                                "name" to device.name,
-                                "vendorId" to device.vendorId,
-                                "productId" to device.productId,
-                                "sources" to source
-                            )
-                        }
+                        val controllers = InputDevice.getDeviceIds()
+                            .map { id -> InputDevice.getDevice(id) }
+                            .filterNotNull()
+                            .filter { device ->
+                                val source = device.sources
+                                source and InputDevice.SOURCE_GAMEPAD ==
+                                    InputDevice.SOURCE_GAMEPAD ||
+                                    source and InputDevice.SOURCE_JOYSTICK ==
+                                    InputDevice.SOURCE_JOYSTICK
+                            }
+                            .map { device ->
+                                mapOf(
+                                    "deviceId" to device.id,
+                                    "name" to device.name,
+                                    "vendorId" to device.vendorId,
+                                    "productId" to device.productId,
+                                    "sources" to device.sources
+                                )
+                            }
                         result.success(controllers)
                     }
                     "launchPsBox" -> {
