@@ -55,6 +55,15 @@ These integrations are companion/reference modules. They do not change the first
 - The upstream DLL-injection workflow may conflict with anti-cheat and lead to enforcement action. Avoid protected online games.
 - This Android app only records the target hardware and links to guidance; it does not install drivers, modify games, inject DLLs or tune the handheld. Do not bundle upstream binaries. Review each third-party component license before redistribution.
 
+### Ally-Fix — SteamOS handheld fixes reference
+
+- Upstream: [lonsdaleite/Ally-Fix](https://github.com/lonsdaleite/Ally-Fix), a Decky Loader plugin for the ROG Xbox Ally X on SteamOS.
+- The README lists CPU boost/frequency-cap management, fan-curve recovery, gyro orientation correction, Steam gamepad capability/rear-button layout correction, grip-motor vibration control, and optional enhanced vibration/rumble handling.
+- The project's verified device is the ROG Xbox Ally X (board RC73XA) running SteamOS/kernel 6.16. The author says the standard ROG Xbox Ally (RC73YA) is expected to share relevant drivers and InputPlumber configuration, but explicitly says it has not been tested.
+- These operations depend on SteamOS-specific components and privileged interfaces, including Decky, InputPlumber, sysfs, HID-BPF, Steam service drop-ins and an LD_PRELOAD shim. They are not compatible with the standard Ally's stock Windows 11 installation.
+- Treat this repository as a feature/troubleshooting reference only. Do not run its installer on Windows or transplant kernel/controller modifications into this Android app. Any future platform-specific implementation needs model/OS detection, explicit opt-in, safe rollback and device validation.
+- Repository license: MIT. Preserve notices for any substantial code reuse and review all bundled/prebuilt components and their licenses separately.
+
 ### TrinityXSX
 
 - Upstream: [grzegorz2047/TrinityXSX](https://github.com/grzegorz2047/TrinityXSX), release v0.3.1 (2026-12-31).
