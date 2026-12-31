@@ -24,6 +24,7 @@ ENGINE_API EngineHandle* engine_create(void);
 ENGINE_API void engine_destroy(EngineHandle* handle);
 ENGINE_API void engine_tick(EngineHandle* handle, double delta_seconds);
 ENGINE_API uint32_t engine_api_version(void);
+ENGINE_API double engine_elapsed_seconds(EngineHandle* handle);
 
 // Detaching a callback waits for callbacks already executing to return.
 // Do not call this function from inside the registered callback itself.
