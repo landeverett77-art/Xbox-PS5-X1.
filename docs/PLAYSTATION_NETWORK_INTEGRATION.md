@@ -55,3 +55,12 @@ Native PSP networking remains separate from the PlayStation account sign-in entr
 - PSPSDK describes itself as the native PSP software SDK and provides the documented application libraries and build system.
 
 The Android browser handoff is a sign-in entry point only; it does not create an authenticated app session. No Sony credentials are stored, no PSN account data is queried, and no Sony-approved OAuth client has been provisioned or validated for this application.
+
+
+## PSP device-pairing backend status
+
+The Ktor orchestrator has an experimental Redis-backed PSP pairing bootstrap at `POST /device/code` and `GET /device/poll`. It generates a high-entropy device code, stores only its SHA-256 digest, and applies Redis TTLs to the pairing and short user-code mapping. The endpoints fail closed unless `PUBLIC_VERIFY_URL` is configured with HTTPS.
+
+This bootstrap is not a completed Sony sign-in integration. The browser user-code resolution/confirmation route, OAuth state and PKCE persistence, Sony authorization callback, partner token exchange, JWKS validation, and one-time PSP session-token claim are not yet connected. The current poll endpoint can report pending or expiry only. The PSP sample's plain-HTTP transport is development-only and must not be used with real device codes or session tokens. A production PSP client must use certificate-validated HTTPS and avoid logging device codes.
+
+The orchestrator's lobby and owner-device security routes remain separate. Sony account linking remains login-only; do not query or expose PSN profile, games, trophies, friends, presence, play history, wishlist, or store data.
