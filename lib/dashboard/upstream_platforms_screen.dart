@@ -39,6 +39,16 @@ class Fsr4LinuxHandheldScreen extends StatelessWidget {
             ],
           ),
           _ReferenceSection(
+            title: 'Ally-Fix · SteamOS reference',
+            bullets: [
+              'Ally-Fix is a Decky Loader plugin for SteamOS. Its upstream verification is on the ROG Xbox Ally X (RC73XA); the author says the standard RC73YA is expected to share relevant drivers and InputPlumber configuration but has not been tested.',
+              'Its fixes cover CPU boost/frequency caps, fan-curve recovery, gyro orientation, Steam gamepad capability and rear-button layout, grip-motor vibration, and optional enhanced vibration/rumble handling.',
+              'These fixes depend on SteamOS-specific interfaces such as InputPlumber, sysfs, HID-BPF, Steam service configuration and an LD_PRELOAD shim. They are not Windows 11 utilities and must not be installed on the stock Windows Ally.',
+              'Use the upstream project as a feature and troubleshooting reference only. Do not port its privileged kernel/controller operations into this app without a separate hardware-specific design, explicit user controls, rollback paths and validation.',
+              'Upstream source: https://github.com/lonsdaleite/Ally-Fix · MIT license. Any reused code must retain its license notice and be reviewed independently of bundled binaries/dependencies.',
+            ],
+          ),
+          _ReferenceSection(
             title: 'Integration boundary',
             bullets: [
               'This app records the hardware target and links to official AMD guidance; it does not install drivers, modify games, inject DLLs or tune the handheld.',
