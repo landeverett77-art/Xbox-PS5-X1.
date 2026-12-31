@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Generation-aware console selector. Profiles describe hardware families;
 /// they do not imply a live console connection or a loaded vendor SDK.
