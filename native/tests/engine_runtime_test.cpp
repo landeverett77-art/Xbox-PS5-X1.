@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "engine_c_api.h"
 #include "engine_scheduler.h"
 #include "resource_pipeline.h"
