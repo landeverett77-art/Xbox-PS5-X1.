@@ -79,12 +79,32 @@ class DashboardScreen extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Search',
-                          onPressed: () {},
+                          onPressed: () async {
+                            final selected = await showSearch<String>(
+                              context: context,
+                              delegate: _DashboardSearchDelegate(),
+                            );
+                            if (selected != null && context.mounted) {
+                              _openSection(
+                                context,
+                                title: selected,
+                                subtitle: 'Dashboard search result',
+                                icon: Icons.search,
+                                color: _blue,
+                              );
+                            }
+                          },
                           icon: const Icon(Icons.search, color: Colors.white),
                         ),
                         IconButton(
                           tooltip: 'Settings',
-                          onPressed: () {},
+                          onPressed: () => _openSection(
+                            context,
+                            title: 'Settings',
+                            subtitle: 'Dashboard preferences and controls',
+                            icon: Icons.settings,
+                            color: _purple,
+                          ),
                           icon: const Icon(Icons.settings, color: Colors.white),
                         ),
                         const SizedBox(width: 6),
@@ -516,6 +536,71 @@ class _DashboardSectionScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class _DashboardSearchDelegate extends SearchDelegate<String> {
+  static const _sections = <String>[
+    'Console Hub',
+    'PlayStation',
+    'Xbox',
+    'Windows',
+    'Native Engine',
+    'Interconnect Lab',
+    'Library',
+    'Downloads',
+    'Achievements',
+    'System Monitor',
+    'Friends',
+    'Settings',
+  ];
+
+  @override
+  String get searchFieldLabel => 'Find a dashboard section';
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+        IconButton(
+          tooltip: 'Clear search',
+          onPressed: () => query = '',
+          icon: const Icon(Icons.clear),
+        ),
+      ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+        tooltip: 'Back',
+        onPressed: () => close(context, ''),
+        icon: const Icon(Icons.arrow_back),
+      );
+
+  @override
+  Widget buildResults(BuildContext context) => _buildMatches(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _buildMatches(context);
+
+  Widget _buildMatches(BuildContext context) {
+    final matches = _sections
+        .where((section) => section.toLowerCase().contains(query.toLowerCase()))
+        .toList(growable: false);
+    if (matches.isEmpty) {
+      return const Center(child: Text('No matching sections'));
+    }
+    return ListView.separated(
+      itemCount: matches.length,
+      separatorBuilder: (_, __) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final section = matches[index];
+        return ListTile(
+          leading: const Icon(Icons.dashboard_customize),
+          title: Text(section),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => close(context, section),
+        );
+      },
     );
   }
 }
