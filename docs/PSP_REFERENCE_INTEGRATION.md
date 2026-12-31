@@ -77,3 +77,30 @@ Xbox-PS5-X1 shared UI and portable engine
 ```
 
 PPSSPP and kpspemu remain independent emulator references used for compatibility and test design; they are not boot-chain substitutes.
+
+
+## PSP-Arkfive organization research index
+
+The PSP-Arkfive organization is a broader, actively maintained PSP custom-firmware ecosystem, not a single SDK. Its public repository listing includes the following projects (repository status and descriptions are as surfaced during this review):
+
+| Repository | Role in the ecosystem | Boundary for Xbox-PS5-X1 |
+|---|---|---|
+| [ARK-5](https://github.com/PSP-Arkfive/ARK-5) | Current custom firmware for PSP and Vita ePSP; GPL-3.0 | Compatibility and architecture research only; do not bundle CFW or kernel plugins. |
+| [FasterARK](https://github.com/PSP-Arkfive/FasterARK) | ARK loader and installer for PSP/Vita | Installer workflow reference only; no firmware installation in the dashboard. |
+| [TimeMachine](https://github.com/PSP-Arkfive/TimeMachine) | Installs and loads firmware/CFW from Memory Stick; GPL-3.0 | Boot-chain research only; no firmware writing or boot selection feature in the app. |
+| [M33-8](https://github.com/PSP-Arkfive/M33-8) | M33 custom firmware iteration; GPL-3.0 | Historical CFW compatibility research only. |
+| [Despertar-Del-Cementerio](https://github.com/PSP-Arkfive/Despertar-Del-Cementerio) | Recovery and unbricking tooling; GPL-3.0 | Recovery reference only; do not reproduce NAND/IDStorage backup, restore, or flash operations in the dashboard. |
+| [TN-V2](https://github.com/PSP-Arkfive/TN-V2) | TN-CEF project | Separate firmware research; inspect license and source provenance before reuse. |
+| [CustomIPL](https://github.com/PSP-Arkfive/CustomIPL) | Custom IPL project; GPL-3.0 | IPL research only; never part of the normal EBOOT target. |
+| [LegacyCFW](https://github.com/PSP-Arkfive/LegacyCFW) | Legacy CFW binaries for Time Machine | Binary compatibility reference only; do not redistribute firmware binaries. |
+| [PRO-D](https://github.com/PSP-Arkfive/PRO-D) | PRO custom firmware iteration; GPL-3.0 | CFW compatibility research only. |
+| [ARK-150](https://github.com/PSP-Arkfive/ARK-150) | ARK port for PSP 1.50 kernel; GPL-3.0 | Legacy kernel compatibility research only. |
+| [LME-3](https://github.com/PSP-Arkfive/LME-3) | LME custom firmware iteration | CFW compatibility research only; review exact repository license before reuse. |
+| [Launcher-Menus](https://github.com/PSP-Arkfive/Launcher-Menus) | Custom launcher menus for ARK; GPL-3.0 | UI ideas only; do not couple dashboard UI to ARK internals or copy code without GPL review. |
+| [PSvid](https://github.com/PSP-Arkfive/PSvid) | PSP/PS3/PS Vita video converter | Potentially relevant only to a future media-conversion feature; not a PSP runtime dependency. |
+| [661_OFW_Downloader](https://github.com/PSP-Arkfive/661_OFW_Downloader) | Downloads official PSP firmware | Firmware acquisition reference only; no automatic firmware downloads or installation. |
+| [NoPspEmuDrmArkMod](https://github.com/PSP-Arkfive/NoPspEmuDrmArkMod) | ARK standalone PSP emulator integration component | Treat as a separate compatibility component; inspect exact license and DRM implications before considering any integration. |
+| [.github](https://github.com/PSP-Arkfive/.github) | Organization-wide GitHub metadata and templates | No runtime relevance. |
+
+The organization listing identifies 16 public repositories. This index records the named projects surfaced in the listing; it is a research map, not a claim that every repository has been cloned, built, audited, or integrated. Several projects handle firmware installation, custom IPLs, recovery, or kernel-level behavior and remain deliberately outside the user-mode dashboard scope.
+
