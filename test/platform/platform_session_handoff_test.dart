@@ -81,7 +81,9 @@ void main() {
 
       final lease = await handoff.beginSession(
         provider: PlatformSessionProvider.xbox,
-        closeSession: (_) async {\n          closeCalls++;\n        },
+        closeSession: (_) async {
+          closeCalls++;
+        },
       );
 
       await Future.wait([
