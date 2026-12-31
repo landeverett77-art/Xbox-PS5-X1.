@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'ffi/engine_events.dart';
 import 'platform/engine_bootstrap.dart';
 import 'ffi/engine_bindings.dart';
+import 'dashboard/dashboard_screen.dart';
 
 void main() => runApp(const EngineApp());
 
@@ -17,7 +18,11 @@ class EngineApp extends StatelessWidget {
     return MaterialApp(
       title: 'Shared Native Engine',
       theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
-      home: const EngineScreen(),
+      home: DashboardScreen(
+        onEngineTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const EngineScreen()),
+        ),
+      ),
     );
   }
 }
