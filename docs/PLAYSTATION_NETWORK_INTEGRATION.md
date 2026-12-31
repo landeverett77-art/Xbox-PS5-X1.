@@ -13,27 +13,19 @@ This document separates online PlayStation Network (PSN) account services from t
 | [PSPSDK](https://github.com/pspdev/pspsdk) | C / PSPDEV SDK. | Native PSP OS stubs and libraries, including Wi-Fi networking, threading, file I/O, GU/GUM, audio, and EBOOT/PRX build support. | Primary authority for native PSP application code. Use documented SDK APIs and validate on hardware. |
 | [GitHub PSP development topic](https://github.com/topics/psp-development) | Discovery index | Finds additional PSP development repositories and tools. | Discovery only; inspect each project's maintenance, source provenance, and license before adopting anything. |
 
-## Proposed application architecture
+## Approved integration scope: sign-in entry point only
 
-```text
-Xbox-PS5-X1 shared dashboard
-          |
-  PlayStation platform UI
-          |
-  PSN service interface (typed, read-only by default)
-          |
-  backend service / adapter
-          |
-  unofficial PSN endpoint client
-          |
-  Sony PSN services
+The PlayStation dashboard is limited to opening the official Sony sign-in experience for the user’s existing account. It must not retrieve or display profile details, games/software library, trophies, friends, presence, play history, wishlist, store data, or other PSN account information. Those features are out of scope unless the user explicitly requests them later.
+
+The Android client hands off to the official PlayStation website in the system browser. The app must never render a credential form, embed Sony sign-in in an app-controlled WebView, scrape login pages, request an NPSSO value, or collect passwords, passkeys, or verification codes. Returning from the browser is not proof of authentication and must not change the app to a “connected” state.
+
+Sony’s PSN OAuth integration documentation is available only to approved partners. A real app-linked OAuth session therefore remains unavailable until the owner obtains Sony-approved client credentials and redirect configuration. Do not substitute undocumented first-party mobile-client credentials or reverse-engineered cookie flows.
 
 Separate native PSP branch:
 PSP EBOOT -> PSPSDK sceNet / sceNetApctl / sceNetAdhoc
           -> PSP network stack / local network
-```
 
-The PSN service must not be called directly from the PSP controller/input adapter. Native PSP networking is for console connectivity; PSN account profile, trophy, library, wishlist and store queries belong in the shared PlayStation cloud-service layer.
+Native PSP networking remains separate from the PlayStation account sign-in entry point.
 
 ## Security and reliability requirements
 
@@ -47,18 +39,12 @@ The PSN service must not be called directly from the PSP controller/input adapte
 8. Store only the minimum data needed for the dashboard; provide disconnect and local-data-clear flows. Do not retain friends' or other players' data longer than necessary.
 9. Never claim Sony endorsement. These projects explicitly describe themselves as unofficial / reverse-engineered wrappers and may be affected by Sony API changes or account enforcement.
 
-## Suggested read-only dashboard scope
+## Dashboard behavior
 
-- PSN account link status (never display the credential itself).
-- Public profile summary and account region when available.
-- Trophy level and recent trophy activity.
-- Per-game trophy progress and platinum completion.
-- PS4 / PS5 play history when the account exposes it.
-- Friend presence only when allowed by the account's privacy settings.
-- Digital library and wishlist, clearly distinguished from disc ownership and subscription entitlements.
-- Public PlayStation Store search, regional prices, and deals without requiring sign-in.
-
-Do not represent an API-derived digital library as a complete inventory of physical discs, offline purchases, other accounts, or every entitlement. Label play-time and presence data with the source and last-updated time.
+- Show the selected PlayStation console generation and a single sign-in entry point.
+- Display a neutral “Sign-in takes place on Sony’s website; app link status is not verified” notice.
+- Do not show profile, games/software, trophies, friends, presence, activity, library, wishlist, or store sections.
+- Do not persist Sony credentials or claim that a browser session is linked to this dashboard.
 
 ## Source and validation notes
 
@@ -68,4 +54,4 @@ Do not represent an API-derived digital library as a complete inventory of physi
 - PPSSPP is GPL-2.0-or-later; use it for behavior study, not source incorporation without a compatible licensing review.
 - PSPSDK describes itself as the native PSP software SDK and provides the documented application libraries and build system.
 
-This is a reference and architecture plan. It does not mean the PSN service has been implemented, credentials have been connected, or Sony API access has been validated in this application.
+The Android browser handoff is a sign-in entry point only; it does not create an authenticated app session. No Sony credentials are stored, no PSN account data is queried, and no Sony-approved OAuth client has been provisioned or validated for this application.
