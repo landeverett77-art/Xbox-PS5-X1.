@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'game_allocation_screen.dart';
 import 'console_platforms_screen.dart';
 import 'playstation_experience_screen.dart';
+import 'pspad_settings_screen.dart';
 
 /// A tile-first dashboard inspired by the Windows 8 Start screen:
 /// flat color fields, crisp typography, grouped live tiles and a responsive grid.
@@ -153,6 +154,19 @@ class DashboardScreen extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const GameAllocationScreen(),
+                            ),
+                          ),
+                        ),
+                        _MetroTile(
+                          width: tileWidth,
+                          height: tileWidth,
+                          color: const Color(0xFF174D77),
+                          icon: Icons.gamepad,
+                          title: 'PSPad',
+                          subtitle: 'Controller mapping · analog settings',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PspadSettingsScreen(),
                             ),
                           ),
                         ),
