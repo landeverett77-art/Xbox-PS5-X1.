@@ -4,6 +4,7 @@ This project uses the following public repositories as research and compatibilit
 
 | Reference | Intended use | Integration boundary |
 |---|---|---|
+| [PSP_IPL_SDK](https://github.com/mathieulh/PSP_IPL_SDK) | GPL-2.0 early-boot / IPL SDK research: boot startup, cache, NAND, Memory Stick, Syscon, Sysreg and KIRK components | Separate boot-chain research only. Never link into the user-mode dashboard or use for automatic NAND/flash/firmware writes. Any future source reuse requires GPL-2.0 compliance and component-level review. |
 | [PSPSDK](https://github.com/pspdev/pspsdk) | Supported user-mode APIs, headers, import libraries, GU/GUM, controller, networking, storage, build system and samples | Primary SDK/toolchain for the native homebrew target. Link against the installed SDK; do not duplicate SDK source into this repository. |
 | [uOFW](https://github.com/uofw/uofw) | Reverse-engineered firmware structures and system behavior | MIT-licensed research reference; it also contains BSD-licensed PSPSDK material. Preserve component-level notices if any source is ever reused. Firmware API docs are incomplete; treat undocumented behavior and hardware register details as provisional. |
 | [uPSPD documentation](https://uofw.github.io/upspd/docs/) | PSP hardware, memory-map and software research notes | Research only. The documentation is historical and explicitly incomplete; cross-check model and firmware assumptions before implementation. |
@@ -43,3 +44,33 @@ uOFW describes itself as an incomplete reverse-engineering effort and its genera
 ## First adapter milestone
 
 The `platform/psp/` directory contains a minimal user-mode EBOOT target with controller polling. The root CMake build remains PSP-SDK-independent. Graphics, storage, networking and audio adapters will be added as separate modules after their SDK contracts are checked.
+
+## IPL / boot-chain research boundary
+
+The PSP_IPL_SDK is not interchangeable with PSPSDK. Its own README identifies it as an SDK for PSP IPL code, and its tree contains IPL-specific startup objects, linker scripts, cache code, NAND and Memory Stick routines, Syscon/Sysreg components, and boot-loader examples.
+
+For this application:
+- Keep IPL research as a separate documentation and analysis layer.
+- Do not add IPL binaries, bootloader payloads, flash installers, NAND writers, or pre-IPL dumpers to the dashboard target.
+- Do not reuse GPL-2.0 source without preserving notices and meeting corresponding-source and distribution obligations.
+- Prefer non-invasive metadata and read-only diagnostics in the normal application.
+- Any future boot-chain tooling must be a separately scoped developer utility with explicit device/model compatibility checks, recovery planning, and user confirmation. It must not run automatically from the dashboard.
+
+The resulting architecture is:
+
+```text
+Xbox-PS5-X1 shared UI and portable engine
+                 |
+        PSP user-mode adapter
+          (PSPSDK / EBOOT)
+                 |
+     documented PSP OS services
+                 |
+       firmware research layer
+              (uOFW)
+                 |
+        IPL / boot-chain research
+          (PSP_IPL_SDK)
+```
+
+PPSSPP and kpspemu remain independent emulator references used for compatibility and test design; they are not boot-chain substitutes.
