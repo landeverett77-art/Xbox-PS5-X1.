@@ -107,6 +107,38 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(controllers)
                     }
+                    "launchPsBox" -> {
+                        try {
+                            val launchIntent = Intent().setClassName(
+                                "com.rafaelngp.psbox",
+                                "com.rafaelngp.psbox.LauncherActivity"
+                            )
+                            startActivity(launchIntent)
+                            result.success(null)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            result.error(
+                                "PSBOX_NOT_INSTALLED",
+                                "Install the official PSBox Android app first",
+                                null
+                            )
+                        } catch (error: Exception) {
+                            result.error("PSBOX_LAUNCH_FAILED", error.message, null)
+                        }
+                    }
+                    "openPsBoxRelease" -> {
+                        try {
+                            val releaseIntent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(
+                                    "https://github.com/RafaelNGP/psbox-cloud-gaming/releases/latest"
+                                )
+                            )
+                            startActivity(releaseIntent)
+                            result.success(null)
+                        } catch (error: Exception) {
+                            result.error("PSBOX_RELEASE_UNAVAILABLE", error.message, null)
+                        }
+                    }
                     "openPlayStationSignIn" -> {
                         try {
                             val signInIntent = Intent(
