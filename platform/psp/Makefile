@@ -1,5 +1,5 @@
 TARGET = xbox_ps5_x1_psp
-OBJS = src/main.o src/psp_input.o
+OBJS = src/main.o src/psp_input.o src/psp_keymap.o
 
 INCDIR = include
 CFLAGS = -O2 -G0 -Wall -Wextra -std=c11
